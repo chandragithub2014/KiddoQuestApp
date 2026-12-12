@@ -1,8 +1,26 @@
-node_modules/
+# Gradle & Android Studio
+.gradle/
 build/
-dist/
-coverage/
+*/build/
+*/*/build/
+local.properties
+.idea/
+*.iml
+captures/
+.externalNativeBuild/
+.cxx/
+.navigation/
+
+# Build artifacts & signing keys
+*.apk
+*.ap_
+*.aab
+*.dex
+*.class
+*.jks
+*.keystore
+
+# OS / Editor
 .DS_Store
+Thumbs.db
 *.log
-.env*
-!.env.example

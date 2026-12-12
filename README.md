@@ -6,7 +6,7 @@ A 100% offline, ad-free, registration-free **Native Android** educational advent
 
 ## Opening, Testing & Building in Android Studio
 
-1. Open the `android-app/` directory in **Android Studio Ladybug (2024.2) or newer** with **JDK 17** and **Android SDK 35** installed.
+1. Open this repository root directory in **Android Studio Ladybug (2024.2) or newer** with **JDK 17** and **Android SDK 35** installed.
 2. Allow Gradle Sync to resolve dependencies from `gradle/libs.versions.toml` (Gradle 8.9, AGP 8.7.2, Kotlin 2.0.21).
 3. **Run all JVM unit tests across all modules:**
    ```bash
