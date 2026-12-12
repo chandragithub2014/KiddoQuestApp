@@ -1,0 +1,82 @@
+package com.kidslearningadventure.app.navigation
+
+import com.kidslearningadventure.domain.model.LevelEvaluationResult
+import com.kidslearningadventure.domain.model.PassingRuleType
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class AppRoutesTest {
+
+    @Test
+    fun `levelPlay formats all 10 level routes cleanly`() {
+        for (level in 1..10) {
+            assertEquals("level/$level", AppRoutes.levelPlay(level))
+        }
+    }
+
+    @Test
+    fun `levelResult serializes passing educational level with unlocked next level`() {
+        val result = LevelEvaluationResult(
+            levelNumber = 2,
+            levelTitle = "Missing Number",
+            passed = true,
+            score = 14,
+            maxScore = 15,
+            finishPosition = null,
+            passingRuleType = PassingRuleType.MINIMUM_SCORE,
+            passingThreshold = 12,
+            starsAwarded = 2,
+            unlockedNextLevelNumber = 3,
+            newlyUnlockedAchievementIds = emptyList(),
+            isGrandAdventureComplete = false,
+        )
+
+        assertEquals(
+            "level_result/2/true/14/15/2/3/-1/false",
+            AppRoutes.levelResult(result),
+        )
+    }
+
+    @Test
+    fun `levelResult serializes racing level with finish position and grand completion flag`() {
+        val raceResult = LevelEvaluationResult(
+            levelNumber = 5,
+            levelTitle = "Car Racing",
+            passed = true,
+            score = 1,
+            maxScore = 3,
+            finishPosition = 1,
+            passingRuleType = PassingRuleType.MAX_FINISH_POSITION,
+            passingThreshold = 3,
+            starsAwarded = 3,
+            unlockedNextLevelNumber = 6,
+            newlyUnlockedAchievementIds = emptyList(),
+            isGrandAdventureComplete = false,
+        )
+
+        assertEquals(
+            "level_result/5/true/1/3/3/6/1/false",
+            AppRoutes.levelResult(raceResult),
+        )
+
+        val grandResult = LevelEvaluationResult(
+            levelNumber = 10,
+            levelTitle = "Sight Word Hero",
+            passed = true,
+            score = 20,
+            maxScore = 20,
+            finishPosition = null,
+            passingRuleType = PassingRuleType.MINIMUM_SCORE,
+            passingThreshold = 18,
+            starsAwarded = 3,
+            unlockedNextLevelNumber = null,
+            newlyUnlockedAchievementIds = listOf("grand_adventure"),
+            isGrandAdventureComplete = true,
+        )
+
+        assertEquals(
+            "level_result/10/true/20/20/3/-1/-1/true",
+            AppRoutes.levelResult(grandResult),
+        )
+    }
+}

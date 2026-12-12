@@ -1,0 +1,6 @@
+{
+  "name": "Kids Learning Adventure",
+  "description": "Native Android educational adventure game for children aged 4+ built with Kotlin and Jetpack Compose.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
