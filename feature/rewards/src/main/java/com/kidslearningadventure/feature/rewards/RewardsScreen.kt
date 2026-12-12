@@ -501,9 +501,10 @@ private fun AchievementBadgeCard(
                     style = MaterialTheme.typography.bodyMedium,
                     color = AdventureColors.InkMuted,
                 )
-                if (achievement.isUnlocked && achievement.unlockedAtEpochMillis != null) {
+                val unlockedAt = achievement.unlockedAtEpochMillis
+                if (achievement.isUnlocked && unlockedAt != null) {
                     Spacer(modifier = Modifier.height(4.dp))
-                    val formatted = dateFormatter.format(Date(achievement.unlockedAtEpochMillis))
+                    val formatted = dateFormatter.format(Date(unlockedAt))
                     Text(
                         text = "Unlocked $formatted",
                         style = MaterialTheme.typography.labelMedium,
