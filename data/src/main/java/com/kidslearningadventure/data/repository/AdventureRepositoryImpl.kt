@@ -57,10 +57,7 @@ class AdventureRepositoryImpl @Inject constructor(
         levelConfigDao.observeAllConfigs(),
         playerProgressDao.observeAllProgress(),
     ) { configs, progressList ->
-        val progressByLevel = progressList.associateBy { it.levelNumber }
-        configs.map { config ->
-            mapToLevelSummary(config, progressByLevel[config.levelNumber])
-        }
+        mapSequentialLevels(configs, progressList)
     }
 
     override fun observeAchievements(): Flow<List<Achievement>> =
@@ -94,17 +91,14 @@ class AdventureRepositoryImpl @Inject constructor(
         }
 
     override suspend fun getAllLevels(): List<LevelSummary> = withContext(ioDispatcher) {
-        val configs = levelConfigDao.getAllConfigs()
-        val progressByLevel = playerProgressDao.getAllProgress().associateBy { it.levelNumber }
-        configs.map { config ->
-            mapToLevelSummary(config, progressByLevel[config.levelNumber])
-        }
+        mapSequentialLevels(
+            configs = levelConfigDao.getAllConfigs(),
+            progressList = playerProgressDao.getAllProgress(),
+        )
     }
 
     override suspend fun getLevel(levelNumber: Int): LevelSummary? = withContext(ioDispatcher) {
-        val config = levelConfigDao.getConfig(levelNumber) ?: return@withContext null
-        val progress = playerProgressDao.getProgress(levelNumber)
-        mapToLevelSummary(config, progress)
+        getAllLevels().firstOrNull { it.levelNumber == levelNumber }
     }
 
     override suspend fun getAchievements(): List<Achievement> = withContext(ioDispatcher) {
@@ -219,31 +213,40 @@ class AdventureRepositoryImpl @Inject constructor(
         }
     }
 
-    private fun mapToLevelSummary(
-        config: LevelConfigEntity,
-        progress: PlayerProgressEntity?,
-    ): LevelSummary {
-        val status = when {
-            progress?.isCompleted == true -> LevelStatus.COMPLETED
-            progress?.isUnlocked == true || config.isUnlockedByDefault -> LevelStatus.UNLOCKED
-            else -> LevelStatus.LOCKED
+    private fun mapSequentialLevels(
+        configs: List<LevelConfigEntity>,
+        progressList: List<PlayerProgressEntity>,
+    ): List<LevelSummary> {
+        val progressByLevel = progressList.associateBy { it.levelNumber }
+        var allPreviousCompleted = true
+
+        return configs.sortedBy { it.levelNumber }.map { config ->
+            val progress = progressByLevel[config.levelNumber]
+            val status = when {
+                !allPreviousCompleted -> LevelStatus.LOCKED
+                progress?.isCompleted == true -> LevelStatus.COMPLETED
+                else -> {
+                    allPreviousCompleted = false
+                    LevelStatus.UNLOCKED
+                }
+            }
+            LevelSummary(
+                levelNumber = config.levelNumber,
+                title = config.title,
+                subtitle = config.subtitle,
+                category = runCatching { LevelCategory.valueOf(config.category) }
+                    .getOrDefault(LevelCategory.EDUCATION),
+                passingRuleType = runCatching { PassingRuleType.valueOf(config.passingRuleType) }
+                    .getOrDefault(PassingRuleType.MINIMUM_SCORE),
+                totalItems = config.totalItems,
+                passingThreshold = config.passingThreshold,
+                targetScore = config.targetScore,
+                status = status,
+                highestScore = progress?.highestScore ?: 0,
+                starsEarned = progress?.starsEarned ?: 0,
+                attemptsCount = progress?.attemptsCount ?: 0,
+            )
         }
-        return LevelSummary(
-            levelNumber = config.levelNumber,
-            title = config.title,
-            subtitle = config.subtitle,
-            category = runCatching { LevelCategory.valueOf(config.category) }
-                .getOrDefault(LevelCategory.EDUCATION),
-            passingRuleType = runCatching { PassingRuleType.valueOf(config.passingRuleType) }
-                .getOrDefault(PassingRuleType.MINIMUM_SCORE),
-            totalItems = config.totalItems,
-            passingThreshold = config.passingThreshold,
-            targetScore = config.targetScore,
-            status = status,
-            highestScore = progress?.highestScore ?: 0,
-            starsEarned = progress?.starsEarned ?: 0,
-            attemptsCount = progress?.attemptsCount ?: 0,
-        )
     }
 }
 

@@ -179,6 +179,7 @@ fun AdventureMapScreen(
                         AdventureMapNodeRow(
                             level = level,
                             isCurrentPlayable = isCurrentPlayable,
+                            isReplayEnabled = uiState.isAllLevelsCompleted,
                             alignStart = alignStart,
                             onTap = { viewModel.onLevelSelected(level) },
                         )
@@ -204,12 +205,14 @@ fun AdventureMapScreen(
 private fun AdventureMapNodeRow(
     level: LevelSummary,
     isCurrentPlayable: Boolean,
+    isReplayEnabled: Boolean,
     alignStart: Boolean,
     onTap: () -> Unit,
 ) {
     val palette = levelVisualStyle(level.levelNumber)
     val isLocked = level.status == LevelStatus.LOCKED
     val isCompleted = level.status == LevelStatus.COMPLETED
+    val isPlayableNow = isCurrentPlayable || (isCompleted && isReplayEnabled)
 
     val infiniteTransition = rememberInfiniteTransition(label = "current_node_pulse")
     val pulseScale by infiniteTransition.animateFloat(
@@ -367,14 +370,14 @@ private fun AdventureMapNodeRow(
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
                                     Icon(
-                                        imageVector = Icons.Rounded.Replay,
+                                        imageVector = if (isPlayableNow) Icons.Rounded.Replay else Icons.Rounded.Check,
                                         contentDescription = null,
                                         tint = AdventureColors.LeafGreenShadow,
                                         modifier = Modifier.size(13.dp),
                                     )
                                     Spacer(modifier = Modifier.width(2.dp))
                                     Text(
-                                        text = "Replay",
+                                        text = if (isPlayableNow) "Replay" else "Done",
                                         style = MaterialTheme.typography.bodyMedium,
                                         color = AdventureColors.LeafGreenShadow,
                                         fontWeight = FontWeight.Bold,

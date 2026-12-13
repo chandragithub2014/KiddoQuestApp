@@ -2,6 +2,7 @@ package com.kidslearningadventure.feature.adventure
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.kidslearningadventure.core.audio.AdventureAudioController
 import com.kidslearningadventure.domain.model.LevelStatus
 import com.kidslearningadventure.domain.model.LevelSummary
 import com.kidslearningadventure.domain.progression.LevelManager
@@ -26,6 +27,7 @@ data class AdventureMapUiState(
     val totalStarsEarned: Int = 0,
     val maxPossibleStars: Int = 30,
     val completedLevelsCount: Int = 0,
+    val isAllLevelsCompleted: Boolean = false,
     val lockedBannerMessage: String? = null,
 )
 
@@ -38,6 +40,7 @@ class AdventureMapViewModel @Inject constructor(
     private val ensureInitialDataUseCase: EnsureInitialDataUseCase,
     observeAdventureOverviewUseCase: ObserveAdventureOverviewUseCase,
     private val levelManager: LevelManager,
+    private val audioController: AdventureAudioController,
 ) : ViewModel() {
 
     private val lockedMessageFlow = MutableStateFlow<String?>(null)
@@ -54,6 +57,8 @@ class AdventureMapViewModel @Inject constructor(
         observeAdventureOverviewUseCase(),
         lockedMessageFlow,
     ) { overview, lockedMessage ->
+        val allCompleted = overview.totalLevelsCount > 0 &&
+            overview.completedLevelsCount >= overview.totalLevelsCount
         AdventureMapUiState(
             isLoading = false,
             levels = overview.levels,
@@ -61,6 +66,7 @@ class AdventureMapViewModel @Inject constructor(
             totalStarsEarned = overview.totalStarsEarned,
             maxPossibleStars = overview.maxPossibleStars,
             completedLevelsCount = overview.completedLevelsCount,
+            isAllLevelsCompleted = allCompleted,
             lockedBannerMessage = lockedMessage,
         )
     }.stateIn(
@@ -71,9 +77,23 @@ class AdventureMapViewModel @Inject constructor(
 
     fun onLevelSelected(level: LevelSummary) {
         viewModelScope.launch {
-            if (level.status == LevelStatus.LOCKED || !levelManager.canAccessLevel(level.levelNumber)) {
-                val previousLevel = (level.levelNumber - 1).coerceAtLeast(1)
-                lockedMessageFlow.value = "Finish Level $previousLevel to unlock Level ${level.levelNumber}!"
+            val state = uiState.value
+            val currentLevel = state.levels.firstOrNull { it.levelNumber == state.currentPlayableLevel }
+            val currentLabel = currentLevel?.let { "Level ${it.levelNumber} (${it.title})" }
+                ?: "Level ${state.currentPlayableLevel}"
+
+            val allowed = levelManager.canAccessLevel(
+                levelNumber = level.levelNumber,
+                allowReplayEarlierCompleted = false,
+            )
+
+            if (!allowed) {
+                audioController.playIncorrectSound()
+                lockedMessageFlow.value = if (level.status == LevelStatus.COMPLETED && !state.isAllLevelsCompleted) {
+                    "Complete $currentLabel first! Earlier levels open for replay once all 10 levels are finished."
+                } else {
+                    "Complete $currentLabel first to unlock Level ${level.levelNumber}!"
+                }
             } else {
                 lockedMessageFlow.value = null
                 _events.emit(AdventureMapEvent.OpenLevel(level.levelNumber))

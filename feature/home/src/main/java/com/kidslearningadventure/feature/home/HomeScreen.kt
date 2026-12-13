@@ -135,14 +135,24 @@ fun HomeScreen(
 
             Spacer(modifier = Modifier.height(22.dp))
 
-            // Primary Action: Start Adventure
+            // Primary Action: Start Adventure (routes to active level once progress begins)
+            val startTargetLevel = if (overview.completedLevelsCount >= overview.totalLevelsCount && overview.totalLevelsCount > 0) {
+                1
+            } else {
+                overview.currentPlayableLevel
+            }
             Chunky3DButton(
                 text = "Start Adventure",
-                subtitle = "Begin from Level 1",
+                subtitle = if (!overview.hasStartedAdventure || startTargetLevel == 1) {
+                    "Begin from Level 1"
+                } else {
+                    currentLevel?.let { "Next: Level ${it.levelNumber} – ${it.title}" }
+                        ?: "Next: Level $startTargetLevel"
+                },
                 icon = Icons.Rounded.PlayArrow,
                 containerColor = AdventureColors.LeafGreen,
                 shadowColor = AdventureColors.LeafGreenShadow,
-                onClick = { onStartAdventure(1) },
+                onClick = { onStartAdventure(startTargetLevel) },
                 modifier = Modifier.fillMaxWidth(),
                 height = 74.dp,
             )

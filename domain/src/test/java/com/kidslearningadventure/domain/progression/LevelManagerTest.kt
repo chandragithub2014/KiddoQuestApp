@@ -169,6 +169,24 @@ class LevelManagerTest {
         assertNull(lastResult.unlockedNextLevelNumber)
         assertTrue(LevelManager.ACHIEVEMENT_GRAND_ADVENTURE in lastResult.newlyUnlockedAchievementIds)
         assertTrue(repo.getAchievements().all { it.isUnlocked })
+        for (level in 1..10) {
+            assertTrue("Level $level should be replayable after completing all 10 levels", manager.canAccessLevel(level))
+        }
+    }
+
+    @Test
+    fun `strict sequential access blocks earlier game levels while current education level is unfinished`() = runTest {
+        val repo = InMemoryAdventureRepository()
+        val settingsRepo = InMemorySettingsRepository()
+        val manager = LevelManager(repo, settingsRepo)
+
+        // Complete Level 1 (Target Shooting - Game) -> Level 2 (Missing Number - Education) is now active
+        manager.submitAttempt(LevelAttemptSubmission(1, score = 20, maxScore = 20, durationSeconds = 30))
+
+        assertTrue(manager.canAccessLevel(2))
+        assertFalse("Should not jump back to Level 1 game while Level 2 education is pending", manager.canAccessLevel(1))
+        assertFalse("Should not skip ahead to Level 3 game while Level 2 education is pending", manager.canAccessLevel(3))
+        assertFalse("Should not skip ahead to Level 5 car racing", manager.canAccessLevel(5))
     }
 
     private class InMemoryAdventureRepository : AdventureRepository {

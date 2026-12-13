@@ -146,8 +146,11 @@ fun RewardsScreen(
                 }
 
                 items(levels, key = { "level_star_${it.levelNumber}" }) { level ->
+                    val canPlay = uiState.isGrandTrophyUnlocked ||
+                        level.levelNumber == (overview?.currentPlayableLevel ?: 1)
                     LevelStarShelfRow(
                         level = level,
+                        canPlay = canPlay,
                         onPlay = { onPlayLevel(level.levelNumber) },
                     )
                 }
@@ -520,6 +523,7 @@ private fun AchievementBadgeCard(
 @Composable
 private fun LevelStarShelfRow(
     level: LevelSummary,
+    canPlay: Boolean,
     onPlay: () -> Unit,
 ) {
     val isLocked = level.status == LevelStatus.LOCKED
@@ -531,7 +535,7 @@ private fun LevelStarShelfRow(
 
     Surface(
         onClick = onPlay,
-        enabled = !isLocked,
+        enabled = canPlay && !isLocked,
         shape = RoundedCornerShape(22.dp),
         color = if (isLocked) Color(0xFFF0F5F9) else AdventureColors.CreamCard,
         border = BorderStroke(2.dp, if (isLocked) AdventureColors.CardBorder else badgeColor),
@@ -600,7 +604,7 @@ private fun LevelStarShelfRow(
                         modifier = Modifier.size(22.dp),
                     )
                 }
-                if (!isLocked) {
+                if (canPlay && !isLocked) {
                     Spacer(modifier = Modifier.width(6.dp))
                     Icon(
                         imageVector = Icons.Rounded.PlayArrow,

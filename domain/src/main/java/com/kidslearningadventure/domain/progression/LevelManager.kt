@@ -67,12 +67,34 @@ class LevelManager @Inject constructor(
     }
 
     /**
-     * Returns true only when the level is currently unlocked or already completed (replayable).
+     * Enforces strict sequential progression:
+     * - Level N > 1 is NEVER accessible unless all preceding levels (1..N-1) are completed.
+     * - While an active uncompleted level exists, only that current level is accessible by default
+     *   (so children cannot dodge an education level by jumping back to earlier game levels).
+     * - Once all 10 levels are completed, every level becomes freely replayable.
      */
-    suspend fun canAccessLevel(levelNumber: Int): Boolean {
+    suspend fun canAccessLevel(
+        levelNumber: Int,
+        allowReplayEarlierCompleted: Boolean = false,
+    ): Boolean {
         adventureRepository.ensureInitialized()
-        val level = adventureRepository.getLevel(levelNumber) ?: return false
-        return level.status != LevelStatus.LOCKED
+        val allLevels = adventureRepository.getAllLevels().sortedBy { it.levelNumber }
+        val target = allLevels.firstOrNull { it.levelNumber == levelNumber } ?: return false
+        if (target.status == LevelStatus.LOCKED) return false
+
+        val allPreviousCompleted = allLevels
+            .filter { it.levelNumber < levelNumber }
+            .all { it.status == LevelStatus.COMPLETED }
+        if (!allPreviousCompleted) return false
+
+        val currentUncompleted = allLevels.firstOrNull { it.status == LevelStatus.UNLOCKED }
+            ?: return true // All levels completed -> free replay unlocked
+
+        return when {
+            levelNumber == currentUncompleted.levelNumber -> true
+            levelNumber < currentUncompleted.levelNumber -> allowReplayEarlierCompleted
+            else -> false
+        }
     }
 
     /**

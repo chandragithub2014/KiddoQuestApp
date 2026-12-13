@@ -68,6 +68,7 @@ fun AdventureNavHost(
     mainAppViewModel: MainAppViewModel = hiltViewModel(),
 ) {
     val settings by mainAppViewModel.settings.collectAsStateWithLifecycle()
+    val overview by mainAppViewModel.overview.collectAsStateWithLifecycle()
     val backStackEntry by navController.currentBackStackEntryAsState()
     val currentRoute = backStackEntry?.destination?.route
     val lifecycleOwner = LocalLifecycleOwner.current
@@ -106,6 +107,24 @@ fun AdventureNavHost(
         }
     }
 
+    val navigateToLevelIfAllowed: (Int) -> Unit = { levelNumber ->
+        val currentOverview = overview
+        val allowed = if (currentOverview == null) {
+            levelNumber == 1
+        } else {
+            val allCompleted = currentOverview.totalLevelsCount > 0 &&
+                currentOverview.completedLevelsCount >= currentOverview.totalLevelsCount
+            if (allCompleted) {
+                levelNumber in 1..currentOverview.totalLevelsCount
+            } else {
+                levelNumber == currentOverview.currentPlayableLevel
+            }
+        }
+        if (allowed) {
+            navController.navigate(AppRoutes.levelPlay(levelNumber))
+        }
+    }
+
     val navigateToResult: (LevelEvaluationResult) -> Unit = { evaluation ->
         navController.navigate(AppRoutes.levelResult(evaluation)) {
             popUpTo(AppRoutes.LEVEL_PLAY_PATTERN) { inclusive = true }
@@ -129,12 +148,8 @@ fun AdventureNavHost(
 
             composable(AppRoutes.HOME) {
                 HomeScreen(
-                    onStartAdventure = { levelNumber ->
-                        navController.navigate(AppRoutes.levelPlay(levelNumber))
-                    },
-                    onContinueAdventure = { levelNumber ->
-                        navController.navigate(AppRoutes.levelPlay(levelNumber))
-                    },
+                    onStartAdventure = navigateToLevelIfAllowed,
+                    onContinueAdventure = navigateToLevelIfAllowed,
                     onOpenLevelMap = {
                         navController.navigate(AppRoutes.LEVEL_MAP)
                     },
@@ -150,9 +165,7 @@ fun AdventureNavHost(
             composable(AppRoutes.LEVEL_MAP) {
                 AdventureMapScreen(
                     onBack = { navController.popBackStack() },
-                    onOpenLevel = { levelNumber ->
-                        navController.navigate(AppRoutes.levelPlay(levelNumber))
-                    },
+                    onOpenLevel = navigateToLevelIfAllowed,
                 )
             }
 
@@ -265,9 +278,7 @@ fun AdventureNavHost(
             composable(AppRoutes.REWARDS) {
                 RewardsScreen(
                     onBack = { navController.popBackStack() },
-                    onPlayLevel = { levelNumber ->
-                        navController.navigate(AppRoutes.levelPlay(levelNumber))
-                    },
+                    onPlayLevel = navigateToLevelIfAllowed,
                 )
             }
 
