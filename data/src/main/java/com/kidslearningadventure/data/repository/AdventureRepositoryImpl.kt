@@ -5,6 +5,7 @@ import com.kidslearningadventure.core.database.AdventureTransactionRunner
 import com.kidslearningadventure.core.database.DatabaseSeeder
 import com.kidslearningadventure.core.database.DefaultDatabaseSeed
 import com.kidslearningadventure.core.database.dao.AchievementDao
+import com.kidslearningadventure.core.database.dao.ColoringArtworkDao
 import com.kidslearningadventure.core.database.dao.LevelAttemptDao
 import com.kidslearningadventure.core.database.dao.LevelConfigDao
 import com.kidslearningadventure.core.database.dao.PlayerProgressDao
@@ -46,6 +47,7 @@ class AdventureRepositoryImpl @Inject constructor(
     private val questionHistoryDao: QuestionHistoryDao,
     private val achievementDao: AchievementDao,
     private val scoreRecordDao: ScoreRecordDao,
+    private val coloringArtworkDao: ColoringArtworkDao,
     @IoDispatcher private val ioDispatcher: CoroutineDispatcher,
 ) : AdventureRepository {
 
@@ -208,6 +210,7 @@ class AdventureRepositoryImpl @Inject constructor(
             levelAttemptDao.clearAll()
             questionHistoryDao.clearAll()
             scoreRecordDao.clearAll()
+            coloringArtworkDao.clearAll()
             achievementDao.resetAll()
             playerProgressDao.upsertAll(DefaultDatabaseSeed.initialPlayerProgress())
         }
@@ -322,4 +325,10 @@ abstract class DataModule {
     abstract fun bindSettingsRepository(
         impl: SettingsRepositoryImpl,
     ): SettingsRepository
+
+    @Binds
+    @Singleton
+    abstract fun bindColoringRepository(
+        impl: ColoringRepositoryImpl,
+    ): com.kidslearningadventure.domain.repository.ColoringRepository
 }

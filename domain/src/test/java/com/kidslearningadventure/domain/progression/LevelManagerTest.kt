@@ -141,7 +141,7 @@ class LevelManagerTest {
     }
 
     @Test
-    fun `completing all 10 levels unlocks grand adventure trophy and all achievements`() = runTest {
+    fun `completing all 11 levels unlocks grand adventure trophy and all achievements`() = runTest {
         val repo = InMemoryAdventureRepository()
         val settingsRepo = InMemorySettingsRepository()
         val manager = LevelManager(repo, settingsRepo)
@@ -157,6 +157,7 @@ class LevelManagerTest {
             LevelAttemptSubmission(8, 14, 15, 65),
             LevelAttemptSubmission(9, 2, 3, 42, finishPosition = 2),
             LevelAttemptSubmission(10, 19, 20, 60),
+            LevelAttemptSubmission(11, 6, 6, 75),
         )
 
         var lastResult = manager.submitAttempt(passingSubmissions.first())
@@ -167,10 +168,11 @@ class LevelManagerTest {
         assertTrue(lastResult.passed)
         assertTrue(lastResult.isGrandAdventureComplete)
         assertNull(lastResult.unlockedNextLevelNumber)
+        assertTrue(LevelManager.ACHIEVEMENT_CREATIVE_ARTIST in lastResult.newlyUnlockedAchievementIds)
         assertTrue(LevelManager.ACHIEVEMENT_GRAND_ADVENTURE in lastResult.newlyUnlockedAchievementIds)
         assertTrue(repo.getAchievements().all { it.isUnlocked })
-        for (level in 1..10) {
-            assertTrue("Level $level should be replayable after completing all 10 levels", manager.canAccessLevel(level))
+        for (level in 1..11) {
+            assertTrue("Level $level should be replayable after completing all 11 levels", manager.canAccessLevel(level))
         }
     }
 
@@ -201,6 +203,7 @@ class LevelManagerTest {
             8 to makeLevel(8, "Picture Spelling", PassingRuleType.MINIMUM_SCORE, 15, 14, 15, LevelStatus.LOCKED),
             9 to makeLevel(9, "Bike Racing", PassingRuleType.MAX_FINISH_POSITION, 3, 3, 1, LevelStatus.LOCKED),
             10 to makeLevel(10, "Sight Word Hero", PassingRuleType.MINIMUM_SCORE, 20, 18, 20, LevelStatus.LOCKED),
+            11 to makeLevel(11, "Coloring Adventure", PassingRuleType.MINIMUM_SCORE, 6, 6, 6, LevelStatus.LOCKED),
         )
 
         private val achievementsMap = linkedMapOf(
@@ -208,6 +211,7 @@ class LevelManagerTest {
             LevelManager.ACHIEVEMENT_NUMBER_EXPLORER to Achievement(LevelManager.ACHIEVEMENT_NUMBER_EXPLORER, "Number Explorer", "", "numbers", false, null),
             LevelManager.ACHIEVEMENT_SPEED_RACER to Achievement(LevelManager.ACHIEVEMENT_SPEED_RACER, "Speed Racer", "", "trophy", false, null),
             LevelManager.ACHIEVEMENT_WORD_CHAMPION to Achievement(LevelManager.ACHIEVEMENT_WORD_CHAMPION, "Word Champion", "", "book", false, null),
+            LevelManager.ACHIEVEMENT_CREATIVE_ARTIST to Achievement(LevelManager.ACHIEVEMENT_CREATIVE_ARTIST, "Creative Artist", "", "palette", false, null),
             LevelManager.ACHIEVEMENT_GRAND_ADVENTURE to Achievement(LevelManager.ACHIEVEMENT_GRAND_ADVENTURE, "Adventure Legend", "", "crown", false, null),
         )
 

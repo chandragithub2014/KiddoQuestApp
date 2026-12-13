@@ -66,6 +66,7 @@ dependencies {
     implementation(project(":feature:arcade"))
     implementation(project(":feature:puzzle"))
     implementation(project(":feature:racing"))
+    implementation(project(":feature:coloring"))
     implementation(project(":feature:rewards"))
     implementation(project(":feature:parental"))
 

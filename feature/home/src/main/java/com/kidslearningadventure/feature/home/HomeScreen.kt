@@ -127,7 +127,7 @@ fun HomeScreen(
             )
 
             Text(
-                text = "10 Fun Levels • Offline & Kid-Safe",
+                text = "${overview.totalLevelsCount} Fun Levels • Offline & Kid-Safe",
                 style = MaterialTheme.typography.bodyLarge,
                 color = AdventureColors.OceanBlueShadow,
                 textAlign = TextAlign.Center,

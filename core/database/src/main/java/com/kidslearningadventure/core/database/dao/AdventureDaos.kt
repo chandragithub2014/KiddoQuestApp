@@ -6,6 +6,7 @@ import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.Upsert
 import com.kidslearningadventure.core.database.entity.AchievementEntity
+import com.kidslearningadventure.core.database.entity.ColoringArtworkEntity
 import com.kidslearningadventure.core.database.entity.LevelAttemptEntity
 import com.kidslearningadventure.core.database.entity.LevelConfigEntity
 import com.kidslearningadventure.core.database.entity.PlayerProgressEntity
@@ -124,5 +125,23 @@ interface ScoreRecordDao {
     suspend fun insertScore(record: ScoreRecordEntity): Long
 
     @Query("DELETE FROM score_records")
+    suspend fun clearAll()
+}
+
+@Dao
+interface ColoringArtworkDao {
+    @Query("SELECT * FROM coloring_artworks ORDER BY updatedAtEpochMillis DESC")
+    fun observeAllArtworks(): Flow<List<ColoringArtworkEntity>>
+
+    @Query("SELECT * FROM coloring_artworks WHERE sceneId = :sceneId LIMIT 1")
+    suspend fun getArtwork(sceneId: String): ColoringArtworkEntity?
+
+    @Upsert
+    suspend fun upsert(artwork: ColoringArtworkEntity)
+
+    @Query("DELETE FROM coloring_artworks WHERE sceneId = :sceneId")
+    suspend fun deleteBySceneId(sceneId: String)
+
+    @Query("DELETE FROM coloring_artworks")
     suspend fun clearAll()
 }

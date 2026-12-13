@@ -106,3 +106,13 @@ data class AdventureOverview(
     val hasStartedAdventure: Boolean,
     val unlockedAchievementsCount: Int,
 )
+
+data class SavedColoringArtwork(
+    val sceneId: String,
+    val sceneTitle: String,
+    val isCompleted: Boolean,
+    val serializedState: String,
+    val savedImagePath: String?,
+    val completedAtEpochMillis: Long?,
+    val updatedAtEpochMillis: Long,
+)

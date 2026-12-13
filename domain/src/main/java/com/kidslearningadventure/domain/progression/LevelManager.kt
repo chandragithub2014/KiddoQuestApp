@@ -204,17 +204,21 @@ class LevelManager @Inject constructor(
         if (8 in completedLevels && 10 in completedLevels && ACHIEVEMENT_WORD_CHAMPION !in alreadyUnlocked) {
             add(ACHIEVEMENT_WORD_CHAMPION)
         }
+        if (11 in completedLevels && ACHIEVEMENT_CREATIVE_ARTIST !in alreadyUnlocked) {
+            add(ACHIEVEMENT_CREATIVE_ARTIST)
+        }
         if ((1..TOTAL_LEVELS).all { it in completedLevels } && ACHIEVEMENT_GRAND_ADVENTURE !in alreadyUnlocked) {
             add(ACHIEVEMENT_GRAND_ADVENTURE)
         }
     }
 
     companion object {
-        const val TOTAL_LEVELS = 10
+        const val TOTAL_LEVELS = 11
         const val ACHIEVEMENT_FIRST_ADVENTURE = "first_adventure"
         const val ACHIEVEMENT_NUMBER_EXPLORER = "number_explorer"
         const val ACHIEVEMENT_SPEED_RACER = "speed_racer"
         const val ACHIEVEMENT_WORD_CHAMPION = "word_champion"
+        const val ACHIEVEMENT_CREATIVE_ARTIST = "creative_artist"
         const val ACHIEVEMENT_GRAND_ADVENTURE = "grand_adventure"
     }
 }

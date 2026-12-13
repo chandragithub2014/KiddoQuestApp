@@ -1,5 +1,6 @@
 package com.kidslearningadventure.feature.rewards
 
+import android.graphics.BitmapFactory
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -9,6 +10,8 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.Image
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -23,8 +26,10 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -35,7 +40,9 @@ import androidx.compose.material.icons.rounded.DirectionsCar
 import androidx.compose.material.icons.rounded.EmojiEvents
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.MenuBook
+import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.Replay
 import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
@@ -44,7 +51,9 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -55,20 +64,27 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.kidslearningadventure.core.ui.components.AdventureSkyBackground
 import com.kidslearningadventure.core.ui.components.AdventureTopBar
+import com.kidslearningadventure.core.ui.components.Chunky3DButton
 import com.kidslearningadventure.core.ui.components.KidCard
 import com.kidslearningadventure.core.ui.theme.AdventureColors
 import com.kidslearningadventure.domain.model.Achievement
 import com.kidslearningadventure.domain.model.LevelStatus
 import com.kidslearningadventure.domain.model.LevelSummary
+import com.kidslearningadventure.domain.model.SavedColoringArtwork
+import java.io.File
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -77,16 +93,19 @@ import java.util.Locale
 fun RewardsScreen(
     onBack: () -> Unit,
     onPlayLevel: (Int) -> Unit,
+    onReplayArtwork: (String) -> Unit = {},
     viewModel: RewardsViewModel = hiltViewModel(),
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val overview = uiState.overview
     val totalStars = overview?.totalStarsEarned ?: 0
-    val maxStars = overview?.maxPossibleStars?.takeIf { it > 0 } ?: 30
+    val maxStars = overview?.maxPossibleStars?.takeIf { it > 0 } ?: 33
     val completedCount = overview?.completedLevelsCount ?: 0
-    val totalLevels = overview?.totalLevelsCount?.takeIf { it > 0 } ?: 10
+    val totalLevels = overview?.totalLevelsCount?.takeIf { it > 0 } ?: 11
     val achievements = overview?.achievements.orEmpty()
     val levels = overview?.levels.orEmpty()
+    val savedArtworks = uiState.savedArtworks
+    var selectedArtwork by remember { mutableStateOf<SavedColoringArtwork?>(null) }
 
     AdventureSkyBackground {
         Column(
@@ -137,6 +156,26 @@ fun RewardsScreen(
                     )
                 }
 
+                if (savedArtworks.isNotEmpty()) {
+                    item(key = "art_gallery_header") {
+                        Spacer(modifier = Modifier.height(4.dp))
+                        SectionHeading(
+                            title = "My Saved Paintings",
+                            trailing = "${savedArtworks.size} Saved",
+                        )
+                    }
+
+                    item(key = "art_gallery_row") {
+                        SavedArtworksGalleryRow(
+                            artworks = savedArtworks,
+                            onOpenArtwork = { artwork ->
+                                viewModel.onArtworkOpened(artwork)
+                                selectedArtwork = artwork
+                            },
+                        )
+                    }
+                }
+
                 item(key = "level_stars_header") {
                     Spacer(modifier = Modifier.height(4.dp))
                     SectionHeading(
@@ -160,6 +199,19 @@ fun RewardsScreen(
                 }
             }
         }
+    }
+
+    val previewArtwork = selectedArtwork
+    if (previewArtwork != null) {
+        SavedArtworkPreviewDialog(
+            artwork = previewArtwork,
+            onPaintAgain = {
+                val sceneId = previewArtwork.sceneId
+                selectedArtwork = null
+                onReplayArtwork(sceneId)
+            },
+            onDismiss = { selectedArtwork = null },
+        )
     }
 }
 
@@ -335,7 +387,7 @@ private fun GrandAdventureTrophyCard(
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = if (isUnlocked) {
-                        "Champion! You conquered all 10 adventure levels!"
+                        "Champion! You conquered all $totalLevels adventure levels!"
                     } else {
                         val remaining = (totalLevels - completedLevels).coerceAtLeast(0)
                         "Complete $remaining more level${if (remaining == 1) "" else "s"} to unlock the Golden Trophy."
@@ -442,6 +494,7 @@ private fun AchievementBadgeCard(
                 "numbers" -> AdventureColors.OceanBlue
                 "trophy" -> AdventureColors.BerryCoral
                 "book" -> AdventureColors.GrapePurple
+                "palette" -> AdventureColors.BerryCoral
                 "crown" -> AdventureColors.Tangerine
                 else -> AdventureColors.LeafGreen
             }
@@ -623,6 +676,189 @@ private fun iconForAchievement(iconKey: String): ImageVector = when (iconKey) {
     "numbers" -> Icons.Rounded.Calculate
     "trophy" -> Icons.Rounded.DirectionsCar
     "book" -> Icons.Rounded.MenuBook
+    "palette" -> Icons.Rounded.Palette
     "crown" -> Icons.Rounded.EmojiEvents
     else -> Icons.Rounded.EmojiEvents
 }
+
+@Composable
+private fun SavedArtworksGalleryRow(
+    artworks: List<SavedColoringArtwork>,
+    onOpenArtwork: (SavedColoringArtwork) -> Unit,
+) {
+    LazyRow(
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        items(artworks, key = { it.sceneId }) { artwork ->
+            SavedArtworkThumbnailCard(
+                artwork = artwork,
+                onClick = { onOpenArtwork(artwork) },
+            )
+        }
+    }
+}
+
+@Composable
+private fun SavedArtworkThumbnailCard(
+    artwork: SavedColoringArtwork,
+    onClick: () -> Unit,
+) {
+    val imagePath = artwork.savedImagePath
+    val imageBitmap = remember(imagePath, artwork.updatedAtEpochMillis) {
+        if (!imagePath.isNullOrBlank() && File(imagePath).exists()) {
+            BitmapFactory.decodeFile(imagePath)?.asImageBitmap()
+        } else {
+            null
+        }
+    }
+
+    Surface(
+        onClick = onClick,
+        shape = RoundedCornerShape(22.dp),
+        color = AdventureColors.CreamCard,
+        border = BorderStroke(2.dp, AdventureColors.BerryCoral),
+        shadowElevation = 4.dp,
+        modifier = Modifier.width(148.dp),
+    ) {
+        Column(
+            modifier = Modifier.padding(10.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(1f)
+                    .clip(RoundedCornerShape(14.dp))
+                    .background(Color.White),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (imageBitmap != null) {
+                    Image(
+                        bitmap = imageBitmap,
+                        contentDescription = artwork.sceneTitle,
+                        contentScale = ContentScale.Fit,
+                        modifier = Modifier.fillMaxSize(),
+                    )
+                } else {
+                    Icon(
+                        imageVector = Icons.Rounded.Palette,
+                        contentDescription = artwork.sceneTitle,
+                        tint = AdventureColors.BerryCoral,
+                        modifier = Modifier.size(44.dp),
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(6.dp))
+            Text(
+                text = artwork.sceneTitle,
+                style = MaterialTheme.typography.titleSmall,
+                color = AdventureColors.InkDark,
+                fontWeight = FontWeight.ExtraBold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Text(
+                text = "Tap to view",
+                style = MaterialTheme.typography.bodySmall,
+                color = AdventureColors.BerryCoralShadow,
+                fontWeight = FontWeight.Bold,
+            )
+        }
+    }
+}
+
+@Composable
+private fun SavedArtworkPreviewDialog(
+    artwork: SavedColoringArtwork,
+    onPaintAgain: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    val dateFormatter = remember { SimpleDateFormat("MMM d, yyyy", Locale.getDefault()) }
+    val imagePath = artwork.savedImagePath
+    val completedAt = artwork.completedAtEpochMillis
+    val imageBitmap = remember(imagePath, artwork.updatedAtEpochMillis) {
+        if (!imagePath.isNullOrBlank() && File(imagePath).exists()) {
+            BitmapFactory.decodeFile(imagePath)?.asImageBitmap()
+        } else {
+            null
+        }
+    }
+
+    Dialog(onDismissRequest = onDismiss) {
+        KidCard(
+            modifier = Modifier.fillMaxWidth(),
+            borderColor = AdventureColors.BerryCoral,
+            contentPadding = PaddingValues(18.dp),
+        ) {
+            Text(
+                text = artwork.sceneTitle,
+                style = MaterialTheme.typography.headlineSmall,
+                color = AdventureColors.InkDark,
+                fontWeight = FontWeight.ExtraBold,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            if (completedAt != null) {
+                Text(
+                    text = "Painted on ${dateFormatter.format(Date(completedAt))}",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = AdventureColors.InkMuted,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.fillMaxWidth(),
+                )
+            }
+
+            Spacer(modifier = Modifier.height(12.dp))
+            Surface(
+                shape = RoundedCornerShape(18.dp),
+                border = BorderStroke(2.dp, AdventureColors.CardBorder),
+                color = Color.White,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .aspectRatio(1f),
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    if (imageBitmap != null) {
+                        Image(
+                            bitmap = imageBitmap,
+                            contentDescription = artwork.sceneTitle,
+                            contentScale = ContentScale.Fit,
+                            modifier = Modifier.fillMaxSize(),
+                        )
+                    } else {
+                        Icon(
+                            imageVector = Icons.Rounded.Palette,
+                            contentDescription = null,
+                            tint = AdventureColors.BerryCoral,
+                            modifier = Modifier.size(64.dp),
+                        )
+                    }
+                }
+            }
+
+            Spacer(modifier = Modifier.height(14.dp))
+            Chunky3DButton(
+                text = "Paint Again",
+                icon = Icons.Rounded.Replay,
+                onClick = onPaintAgain,
+                containerColor = AdventureColors.LeafGreen,
+                shadowColor = AdventureColors.LeafGreenShadow,
+                height = 54.dp,
+                modifier = Modifier.fillMaxWidth(),
+            )
+
+            Spacer(modifier = Modifier.height(8.dp))
+            Chunky3DButton(
+                text = "Close",
+                onClick = onDismiss,
+                containerColor = AdventureColors.OceanBlue,
+                shadowColor = AdventureColors.OceanBlueShadow,
+                height = 48.dp,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+    }
+}
+

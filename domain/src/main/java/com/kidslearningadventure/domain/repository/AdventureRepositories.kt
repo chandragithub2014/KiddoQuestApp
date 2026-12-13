@@ -5,6 +5,7 @@ import com.kidslearningadventure.domain.model.Achievement
 import com.kidslearningadventure.domain.model.AppSettings
 import com.kidslearningadventure.domain.model.LevelAttemptRecord
 import com.kidslearningadventure.domain.model.LevelSummary
+import com.kidslearningadventure.domain.model.SavedColoringArtwork
 import kotlinx.coroutines.flow.Flow
 
 interface AdventureRepository {
@@ -51,4 +52,11 @@ interface SettingsRepository {
     suspend fun addPlaytimeSeconds(secondsToAdd: Long)
     suspend fun resetTodayPlaytime()
     suspend fun resetPlaytime()
+}
+
+interface ColoringRepository {
+    fun observeAllArtworks(): Flow<List<SavedColoringArtwork>>
+    suspend fun getArtwork(sceneId: String): SavedColoringArtwork?
+    suspend fun saveArtwork(artwork: SavedColoringArtwork)
+    suspend fun deleteArtwork(sceneId: String)
 }

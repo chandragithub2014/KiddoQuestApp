@@ -4,14 +4,18 @@ import android.content.Context
 import androidx.room.Database
 import androidx.room.Room
 import androidx.room.RoomDatabase
+import androidx.room.migration.Migration
 import androidx.room.withTransaction
+import androidx.sqlite.db.SupportSQLiteDatabase
 import com.kidslearningadventure.core.database.dao.AchievementDao
+import com.kidslearningadventure.core.database.dao.ColoringArtworkDao
 import com.kidslearningadventure.core.database.dao.LevelAttemptDao
 import com.kidslearningadventure.core.database.dao.LevelConfigDao
 import com.kidslearningadventure.core.database.dao.PlayerProgressDao
 import com.kidslearningadventure.core.database.dao.QuestionHistoryDao
 import com.kidslearningadventure.core.database.dao.ScoreRecordDao
 import com.kidslearningadventure.core.database.entity.AchievementEntity
+import com.kidslearningadventure.core.database.entity.ColoringArtworkEntity
 import com.kidslearningadventure.core.database.entity.LevelAttemptEntity
 import com.kidslearningadventure.core.database.entity.LevelConfigEntity
 import com.kidslearningadventure.core.database.entity.PlayerProgressEntity
@@ -33,8 +37,9 @@ import javax.inject.Singleton
         QuestionHistoryEntity::class,
         AchievementEntity::class,
         ScoreRecordEntity::class,
+        ColoringArtworkEntity::class,
     ],
-    version = 1,
+    version = 2,
     exportSchema = false,
 )
 abstract class KidsAdventureDatabase : RoomDatabase() {
@@ -44,9 +49,29 @@ abstract class KidsAdventureDatabase : RoomDatabase() {
     abstract fun questionHistoryDao(): QuestionHistoryDao
     abstract fun achievementDao(): AchievementDao
     abstract fun scoreRecordDao(): ScoreRecordDao
+    abstract fun coloringArtworkDao(): ColoringArtworkDao
 
     companion object {
         const val DATABASE_NAME = "kids_learning_adventure.db"
+
+        val MIGRATION_1_2 = object : Migration(1, 2) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL(
+                    """
+                    CREATE TABLE IF NOT EXISTS `coloring_artworks` (
+                        `sceneId` TEXT NOT NULL,
+                        `sceneTitle` TEXT NOT NULL,
+                        `isCompleted` INTEGER NOT NULL,
+                        `serializedState` TEXT NOT NULL,
+                        `savedImagePath` TEXT,
+                        `completedAtEpochMillis` INTEGER,
+                        `updatedAtEpochMillis` INTEGER NOT NULL,
+                        PRIMARY KEY(`sceneId`)
+                    )
+                    """.trimIndent(),
+                )
+            }
+        }
     }
 }
 
@@ -62,7 +87,8 @@ class AdventureTransactionRunner @Inject constructor(
 }
 
 /**
- * Ensures initial level definitions, Level 1 unlock state, and achievements exist idempotently.
+ * Ensures all default level definitions, initial progress rows, and achievements exist idempotently.
+ * Safely inserts newly added levels/achievements on app upgrades without overwriting existing progress.
  */
 @Singleton
 class DatabaseSeeder @Inject constructor(
@@ -71,14 +97,31 @@ class DatabaseSeeder @Inject constructor(
     private val achievementDao: AchievementDao,
 ) {
     suspend fun ensureSeeded() {
-        if (levelConfigDao.countConfigs() == 0) {
-            levelConfigDao.upsertAll(DefaultDatabaseSeed.defaultLevelConfigs())
+        val defaultConfigs = DefaultDatabaseSeed.defaultLevelConfigs()
+        val existingConfigIds = levelConfigDao.getAllConfigs().map { it.levelNumber }.toSet()
+        val missingConfigs = defaultConfigs.filter { it.levelNumber !in existingConfigIds }
+        if (missingConfigs.isNotEmpty()) {
+            levelConfigDao.upsertAll(missingConfigs)
         }
-        if (playerProgressDao.countProgress() == 0) {
-            playerProgressDao.upsertAll(DefaultDatabaseSeed.initialPlayerProgress())
+
+        val defaultProgress = DefaultDatabaseSeed.initialPlayerProgress()
+        val existingProgress = playerProgressDao.getAllProgress()
+        val existingProgressIds = existingProgress.map { it.levelNumber }.toSet()
+        val missingProgress = defaultProgress.filter { it.levelNumber !in existingProgressIds }
+        if (missingProgress.isNotEmpty()) {
+            // If player already completed Level 10 before upgrading, Level 11 unlocks seamlessly
+            val level10Completed = existingProgress.any { it.levelNumber == 10 && it.isCompleted }
+            val adjustedMissing = missingProgress.map { row ->
+                if (row.levelNumber == 11 && level10Completed) row.copy(isUnlocked = true) else row
+            }
+            playerProgressDao.upsertAll(adjustedMissing)
         }
-        if (achievementDao.countAchievements() == 0) {
-            achievementDao.upsertAll(DefaultDatabaseSeed.defaultAchievements())
+
+        val defaultAchievements = DefaultDatabaseSeed.defaultAchievements()
+        val existingAchievementIds = achievementDao.getAllAchievements().map { it.achievementId }.toSet()
+        val missingAchievements = defaultAchievements.filter { it.achievementId !in existingAchievementIds }
+        if (missingAchievements.isNotEmpty()) {
+            achievementDao.upsertAll(missingAchievements)
         }
     }
 }
@@ -95,7 +138,9 @@ object DatabaseModule {
         context,
         KidsAdventureDatabase::class.java,
         KidsAdventureDatabase.DATABASE_NAME,
-    ).build()
+    )
+        .addMigrations(KidsAdventureDatabase.MIGRATION_1_2)
+        .build()
 
     @Provides
     fun provideLevelConfigDao(database: KidsAdventureDatabase): LevelConfigDao =
@@ -120,4 +165,8 @@ object DatabaseModule {
     @Provides
     fun provideScoreRecordDao(database: KidsAdventureDatabase): ScoreRecordDao =
         database.scoreRecordDao()
+
+    @Provides
+    fun provideColoringArtworkDao(database: KidsAdventureDatabase): ColoringArtworkDao =
+        database.coloringArtworkDao()
 }

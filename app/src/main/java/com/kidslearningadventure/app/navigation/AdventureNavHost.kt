@@ -27,6 +27,7 @@ import com.kidslearningadventure.feature.adventure.AdventureMapScreen
 import com.kidslearningadventure.feature.adventure.CommonLevelResultRoute
 import com.kidslearningadventure.feature.arcade.BalloonShootingScreen
 import com.kidslearningadventure.feature.arcade.TargetShootingScreen
+import com.kidslearningadventure.feature.coloring.ColoringAdventureScreen
 import com.kidslearningadventure.feature.education.CountingScreen
 import com.kidslearningadventure.feature.education.MissingNumberScreen
 import com.kidslearningadventure.feature.education.NumberComparisonScreen
@@ -49,10 +50,13 @@ object AppRoutes {
     const val REWARDS = "rewards"
     const val PARENT_SETTINGS = "parent_settings"
     const val LEVEL_PLAY_PATTERN = "level/{levelNumber}"
+    const val COLORING_REPLAY_PATTERN = "coloring/{sceneId}"
     const val LEVEL_RESULT_PATTERN =
         "level_result/{levelNumber}/{passed}/{score}/{maxScore}/{stars}/{unlockedNext}/{finishPosition}/{isGrandComplete}"
 
     fun levelPlay(levelNumber: Int): String = "level/$levelNumber"
+
+    fun coloringReplay(sceneId: String): String = "coloring/$sceneId"
 
     fun levelResult(result: LevelEvaluationResult): String {
         val nextArg = result.unlockedNextLevelNumber ?: -1
@@ -73,7 +77,8 @@ fun AdventureNavHost(
     val currentRoute = backStackEntry?.destination?.route
     val lifecycleOwner = LocalLifecycleOwner.current
 
-    val isPlayScreen = currentRoute == AppRoutes.LEVEL_PLAY_PATTERN
+    val isPlayScreen = currentRoute == AppRoutes.LEVEL_PLAY_PATTERN ||
+        currentRoute == AppRoutes.COLORING_REPLAY_PATTERN
     val isExemptFromLimit = currentRoute == null ||
         currentRoute == AppRoutes.SPLASH ||
         currentRoute == AppRoutes.PARENT_SETTINGS
@@ -217,11 +222,31 @@ fun AdventureNavHost(
                         onBack = onBack,
                         onCompleted = navigateToResult,
                     )
+                    11 -> ColoringAdventureScreen(
+                        onBack = onBack,
+                        onCompleted = navigateToResult,
+                    )
                     else -> TargetShootingScreen(
                         onBack = onBack,
                         onCompleted = navigateToResult,
                     )
                 }
+            }
+
+            composable(
+                route = AppRoutes.COLORING_REPLAY_PATTERN,
+                arguments = listOf(navArgument("sceneId") { type = NavType.StringType }),
+            ) { entry ->
+                val sceneId = entry.arguments?.getString("sceneId")
+                ColoringAdventureScreen(
+                    initialSceneId = sceneId,
+                    onBack = { navController.popBackStack() },
+                    onCompleted = { evaluation ->
+                        navController.navigate(AppRoutes.levelResult(evaluation)) {
+                            popUpTo(AppRoutes.COLORING_REPLAY_PATTERN) { inclusive = true }
+                        }
+                    },
+                )
             }
 
             composable(
@@ -279,6 +304,9 @@ fun AdventureNavHost(
                 RewardsScreen(
                     onBack = { navController.popBackStack() },
                     onPlayLevel = navigateToLevelIfAllowed,
+                    onReplayArtwork = { sceneId ->
+                        navController.navigate(AppRoutes.coloringReplay(sceneId))
+                    },
                 )
             }
 

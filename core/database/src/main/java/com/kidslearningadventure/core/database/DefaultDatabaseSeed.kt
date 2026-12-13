@@ -123,6 +123,17 @@ object DefaultDatabaseSeed {
             targetScore = 20,
             isUnlockedByDefault = false,
         ),
+        LevelConfigEntity(
+            levelNumber = 11,
+            title = "Coloring Adventure",
+            subtitle = "Paint all picture areas with the right colors!",
+            category = LevelCategory.EDUCATION_HYBRID.name,
+            passingRuleType = PassingRuleType.MINIMUM_SCORE.name,
+            totalItems = 6,
+            passingThreshold = 6,
+            targetScore = 6,
+            isUnlockedByDefault = false,
+        ),
     )
 
     fun initialPlayerProgress(): List<PlayerProgressEntity> =
@@ -172,9 +183,17 @@ object DefaultDatabaseSeed {
             unlockedAtEpochMillis = null,
         ),
         AchievementEntity(
+            achievementId = "creative_artist",
+            title = "Creative Artist",
+            description = "Complete a guided painting in Coloring Adventure!",
+            iconKey = "palette",
+            isUnlocked = false,
+            unlockedAtEpochMillis = null,
+        ),
+        AchievementEntity(
             achievementId = "grand_adventure",
             title = "Adventure Legend",
-            description = "Complete all 10 levels in KiddoQuest!",
+            description = "Complete all 11 levels in KiddoQuest!",
             iconKey = "crown",
             isUnlocked = false,
             unlockedAtEpochMillis = null,

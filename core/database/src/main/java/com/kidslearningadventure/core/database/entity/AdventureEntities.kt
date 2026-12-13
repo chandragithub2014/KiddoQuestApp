@@ -90,3 +90,18 @@ data class ScoreRecordEntity(
     val starsEarned: Int,
     val recordedAtEpochMillis: Long,
 )
+
+/**
+ * 7. Persists in-progress coloring drafts and completed paintings locally for resume & gallery view.
+ */
+@Entity(tableName = "coloring_artworks")
+data class ColoringArtworkEntity(
+    @PrimaryKey
+    val sceneId: String,
+    val sceneTitle: String,
+    val isCompleted: Boolean,
+    val serializedState: String,
+    val savedImagePath: String?,
+    val completedAtEpochMillis: Long?,
+    val updatedAtEpochMillis: Long,
+)

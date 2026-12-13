@@ -270,7 +270,7 @@ fun CommonLevelResultScreen(
                     Text(
                         text = when {
                             isGrandAdventureComplete ->
-                                "You finished all 10 levels and earned the Adventure Trophy!"
+                                "You finished all 11 levels and earned the Adventure Trophy!"
                             passed ->
                                 "You earned $starsAwarded ${if (starsAwarded == 1) "star" else "stars"}! Ready for the next adventure?"
                             else ->

@@ -4,7 +4,9 @@ import com.kidslearningadventure.domain.model.AdventureOverview
 import com.kidslearningadventure.domain.model.AppSettings
 import com.kidslearningadventure.domain.model.LevelAttemptRecord
 import com.kidslearningadventure.domain.model.LevelStatus
+import com.kidslearningadventure.domain.model.SavedColoringArtwork
 import com.kidslearningadventure.domain.repository.AdventureRepository
+import com.kidslearningadventure.domain.repository.ColoringRepository
 import com.kidslearningadventure.domain.repository.SettingsRepository
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -91,4 +93,10 @@ class ResetAdventureProgressUseCase @Inject constructor(
         adventureRepository.resetAllProgress()
         settingsRepository.resetPlaytime()
     }
+}
+
+class ObserveSavedArtworksUseCase @Inject constructor(
+    private val coloringRepository: ColoringRepository,
+) {
+    operator fun invoke(): Flow<List<SavedColoringArtwork>> = coloringRepository.observeAllArtworks()
 }

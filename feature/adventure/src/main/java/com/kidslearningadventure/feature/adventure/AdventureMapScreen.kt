@@ -44,6 +44,7 @@ import androidx.compose.material.icons.rounded.GpsFixed
 import androidx.compose.material.icons.rounded.GridView
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.MenuBook
+import androidx.compose.material.icons.rounded.Palette
 import androidx.compose.material.icons.rounded.Pin
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Replay
@@ -510,5 +511,6 @@ private fun levelVisualStyle(levelNumber: Int): LevelVisualStyle = when (levelNu
     8 -> LevelVisualStyle(AdventureColors.GrapePurple, AdventureColors.GrapePurpleShadow, Icons.Rounded.Abc)
     9 -> LevelVisualStyle(AdventureColors.Tangerine, AdventureColors.TangerineShadow, Icons.Rounded.DirectionsBike)
     10 -> LevelVisualStyle(AdventureColors.LeafGreen, AdventureColors.LeafGreenShadow, Icons.Rounded.MenuBook)
+    11 -> LevelVisualStyle(AdventureColors.BerryCoral, AdventureColors.BerryCoralShadow, Icons.Rounded.Palette)
     else -> LevelVisualStyle(AdventureColors.OceanBlue, AdventureColors.OceanBlueShadow, Icons.Rounded.AutoAwesome)
 }

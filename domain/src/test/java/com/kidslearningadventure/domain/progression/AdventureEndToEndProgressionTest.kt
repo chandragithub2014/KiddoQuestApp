@@ -23,14 +23,14 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /**
- * End-to-end integration test simulating a child progressing through all 10 levels
+ * End-to-end integration test simulating a child progressing through all 11 levels
  * (including failures, retries, replays, racing best-rank preservation, achievements,
  * Grand Adventure completion, and full parental reset).
  */
 class AdventureEndToEndProgressionTest {
 
     @Test
-    fun `full 10-level journey respects every threshold, preserves best race rank, and resets cleanly`() = runTest {
+    fun `full 11-level journey respects every threshold, preserves best race rank, and resets cleanly`() = runTest {
         val repo = FullAdventureMemoryRepository()
         val settingsRepo = FullSettingsMemoryRepository()
         val levelManager = LevelManager(repo, settingsRepo)
@@ -41,11 +41,11 @@ class AdventureEndToEndProgressionTest {
         val initialOverview = observeOverview().first()
         assertEquals(1, initialOverview.currentPlayableLevel)
         assertEquals(0, initialOverview.totalStarsEarned)
-        assertEquals(30, initialOverview.maxPossibleStars)
+        assertEquals(33, initialOverview.maxPossibleStars)
         assertEquals(0, initialOverview.completedLevelsCount)
         assertFalse(initialOverview.hasStartedAdventure)
         assertTrue(levelManager.canAccessLevel(1))
-        for (lvl in 2..10) {
+        for (lvl in 2..11) {
             assertFalse("Level $lvl must start locked", levelManager.canAccessLevel(lvl))
         }
 
@@ -54,7 +54,7 @@ class AdventureEndToEndProgressionTest {
         assertFalse(l1Fail.passed)
         assertFalse(levelManager.canAccessLevel(2))
 
-        // Pass all 10 levels at their exact required thresholds
+        // Pass all 11 levels at their exact required thresholds
         val passingJourney = listOf(
             LevelAttemptSubmission(1, score = 20, maxScore = 20, durationSeconds = 35),
             LevelAttemptSubmission(2, score = 12, maxScore = 15, durationSeconds = 50),
@@ -66,6 +66,7 @@ class AdventureEndToEndProgressionTest {
             LevelAttemptSubmission(8, score = 14, maxScore = 15, durationSeconds = 70),
             LevelAttemptSubmission(9, score = 2, maxScore = 3, durationSeconds = 45, finishPosition = 2),
             LevelAttemptSubmission(10, score = 18, maxScore = 20, durationSeconds = 65),
+            LevelAttemptSubmission(11, score = 6, maxScore = 6, durationSeconds = 80),
         )
 
         var lastEvaluation = levelManager.submitAttempt(passingJourney.first())
@@ -76,7 +77,7 @@ class AdventureEndToEndProgressionTest {
             assertTrue("Level ${submission.levelNumber} should be unlocked", levelManager.canAccessLevel(submission.levelNumber))
             lastEvaluation = levelManager.submitAttempt(submission)
             assertTrue("Level ${submission.levelNumber} should pass", lastEvaluation.passed)
-            val expectedNext = if (submission.levelNumber < 10) submission.levelNumber + 1 else null
+            val expectedNext = if (submission.levelNumber < 11) submission.levelNumber + 1 else null
             assertEquals(expectedNext, lastEvaluation.unlockedNextLevelNumber)
         }
 
@@ -94,9 +95,9 @@ class AdventureEndToEndProgressionTest {
         assertEquals(3, level5AfterReplay.starsEarned)
 
         val completedOverview = observeOverview().first()
-        assertEquals(10, completedOverview.completedLevelsCount)
-        assertEquals(5, completedOverview.unlockedAchievementsCount)
-        assertTrue(completedOverview.totalStarsEarned >= 10)
+        assertEquals(11, completedOverview.completedLevelsCount)
+        assertEquals(6, completedOverview.unlockedAchievementsCount)
+        assertTrue(completedOverview.totalStarsEarned >= 11)
         assertTrue(settingsRepo.currentSettings.totalPlaytimeSeconds > 0L)
 
         // Parent resets all game progress -> returns cleanly to Level 1 unlocked and zeroed stats
@@ -209,6 +210,7 @@ class AdventureEndToEndProgressionTest {
             level(8, "Picture Spelling", LevelCategory.EDUCATION, PassingRuleType.MINIMUM_SCORE, 15, 14, 15, LevelStatus.LOCKED),
             level(9, "Bike Racing", LevelCategory.RACING_GAME, PassingRuleType.MAX_FINISH_POSITION, 3, 3, 1, LevelStatus.LOCKED),
             level(10, "Sight Word Hero", LevelCategory.EDUCATION_HYBRID, PassingRuleType.MINIMUM_SCORE, 20, 18, 20, LevelStatus.LOCKED),
+            level(11, "Coloring Adventure", LevelCategory.EDUCATION_HYBRID, PassingRuleType.MINIMUM_SCORE, 6, 6, 6, LevelStatus.LOCKED),
         )
 
         private fun seedAchievements(): List<Achievement> = listOf(
@@ -216,6 +218,7 @@ class AdventureEndToEndProgressionTest {
             Achievement(LevelManager.ACHIEVEMENT_NUMBER_EXPLORER, "Number Explorer", "", "numbers", false, null),
             Achievement(LevelManager.ACHIEVEMENT_SPEED_RACER, "Speed Racer", "", "trophy", false, null),
             Achievement(LevelManager.ACHIEVEMENT_WORD_CHAMPION, "Word Champion", "", "book", false, null),
+            Achievement(LevelManager.ACHIEVEMENT_CREATIVE_ARTIST, "Creative Artist", "", "palette", false, null),
             Achievement(LevelManager.ACHIEVEMENT_GRAND_ADVENTURE, "Adventure Legend", "", "crown", false, null),
         )
 

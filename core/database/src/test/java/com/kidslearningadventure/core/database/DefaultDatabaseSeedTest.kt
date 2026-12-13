@@ -9,11 +9,11 @@ import org.junit.Test
 class DefaultDatabaseSeedTest {
 
     @Test
-    fun `default level configs contain all 10 levels with required passing criteria`() {
+    fun `default level configs contain all 11 levels with required passing criteria`() {
         val configs = DefaultDatabaseSeed.defaultLevelConfigs()
 
-        assertEquals(10, configs.size)
-        assertEquals((1..10).toList(), configs.map { it.levelNumber })
+        assertEquals(11, configs.size)
+        assertEquals((1..11).toList(), configs.map { it.levelNumber })
 
         val byLevel = configs.associateBy { it.levelNumber }
         assertEquals(20, byLevel.getValue(1).passingThreshold)
@@ -28,18 +28,30 @@ class DefaultDatabaseSeedTest {
         assertEquals(14, byLevel.getValue(8).passingThreshold)
         assertEquals(PassingRuleType.MAX_FINISH_POSITION.name, byLevel.getValue(9).passingRuleType)
         assertEquals(18, byLevel.getValue(10).passingThreshold)
+        assertEquals(6, byLevel.getValue(11).passingThreshold)
+        assertEquals("Coloring Adventure", byLevel.getValue(11).title)
     }
 
     @Test
     fun `initial player progress unlocks only level 1 by default`() {
         val initialProgress = DefaultDatabaseSeed.initialPlayerProgress()
 
-        assertEquals(10, initialProgress.size)
+        assertEquals(11, initialProgress.size)
         assertTrue(initialProgress.first { it.levelNumber == 1 }.isUnlocked)
         initialProgress.filter { it.levelNumber > 1 }.forEach { progress ->
             assertFalse("Level ${progress.levelNumber} should start locked", progress.isUnlocked)
             assertFalse(progress.isCompleted)
             assertEquals(0, progress.starsEarned)
         }
+    }
+
+    @Test
+    fun `default achievements include creative artist and grand adventure`() {
+        val achievements = DefaultDatabaseSeed.defaultAchievements()
+        val ids = achievements.map { it.achievementId }.toSet()
+
+        assertEquals(6, achievements.size)
+        assertTrue("creative_artist" in ids)
+        assertTrue("grand_adventure" in ids)
     }
 }
