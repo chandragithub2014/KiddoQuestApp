@@ -141,7 +141,7 @@ class LevelManagerTest {
     }
 
     @Test
-    fun `completing all 11 levels unlocks grand adventure trophy and all achievements`() = runTest {
+    fun `completing all 12 levels unlocks grand adventure trophy and all achievements`() = runTest {
         val repo = InMemoryAdventureRepository()
         val settingsRepo = InMemorySettingsRepository()
         val manager = LevelManager(repo, settingsRepo)
@@ -158,6 +158,7 @@ class LevelManagerTest {
             LevelAttemptSubmission(9, 2, 3, 42, finishPosition = 2),
             LevelAttemptSubmission(10, 19, 20, 60),
             LevelAttemptSubmission(11, 6, 6, 75),
+            LevelAttemptSubmission(12, 12, 15, 90),
         )
 
         var lastResult = manager.submitAttempt(passingSubmissions.first())
@@ -168,16 +169,16 @@ class LevelManagerTest {
         assertTrue(lastResult.passed)
         assertTrue(lastResult.isGrandAdventureComplete)
         assertNull(lastResult.unlockedNextLevelNumber)
-        assertTrue(LevelManager.ACHIEVEMENT_CREATIVE_ARTIST in lastResult.newlyUnlockedAchievementIds)
+        assertTrue(LevelManager.ACHIEVEMENT_SEQUENCE_MASTER in lastResult.newlyUnlockedAchievementIds)
         assertTrue(LevelManager.ACHIEVEMENT_GRAND_ADVENTURE in lastResult.newlyUnlockedAchievementIds)
         assertTrue(repo.getAchievements().all { it.isUnlocked })
-        for (level in 1..11) {
-            assertTrue("Level $level should be replayable after completing all 11 levels", manager.canAccessLevel(level))
+        for (level in 1..12) {
+            assertTrue("Level $level should be replayable after completing all 12 levels", manager.canAccessLevel(level))
         }
     }
 
     @Test
-    fun `strict sequential access blocks earlier game levels while current education level is unfinished`() = runTest {
+    fun `completed levels stay replayable while future levels remain strictly locked`() = runTest {
         val repo = InMemoryAdventureRepository()
         val settingsRepo = InMemorySettingsRepository()
         val manager = LevelManager(repo, settingsRepo)
@@ -185,9 +186,9 @@ class LevelManagerTest {
         // Complete Level 1 (Target Shooting - Game) -> Level 2 (Missing Number - Education) is now active
         manager.submitAttempt(LevelAttemptSubmission(1, score = 20, maxScore = 20, durationSeconds = 30))
 
-        assertTrue(manager.canAccessLevel(2))
-        assertFalse("Should not jump back to Level 1 game while Level 2 education is pending", manager.canAccessLevel(1))
-        assertFalse("Should not skip ahead to Level 3 game while Level 2 education is pending", manager.canAccessLevel(3))
+        assertTrue("Current active Level 2 should be accessible", manager.canAccessLevel(2))
+        assertTrue("Already completed Level 1 should remain replayable", manager.canAccessLevel(1))
+        assertFalse("Should not skip ahead to Level 3 while Level 2 is unfinished", manager.canAccessLevel(3))
         assertFalse("Should not skip ahead to Level 5 car racing", manager.canAccessLevel(5))
     }
 
@@ -204,6 +205,7 @@ class LevelManagerTest {
             9 to makeLevel(9, "Bike Racing", PassingRuleType.MAX_FINISH_POSITION, 3, 3, 1, LevelStatus.LOCKED),
             10 to makeLevel(10, "Sight Word Hero", PassingRuleType.MINIMUM_SCORE, 20, 18, 20, LevelStatus.LOCKED),
             11 to makeLevel(11, "Coloring Adventure", PassingRuleType.MINIMUM_SCORE, 6, 6, 6, LevelStatus.LOCKED),
+            12 to makeLevel(12, "Number Sequence", PassingRuleType.MINIMUM_SCORE, 15, 12, 15, LevelStatus.LOCKED),
         )
 
         private val achievementsMap = linkedMapOf(
@@ -212,6 +214,7 @@ class LevelManagerTest {
             LevelManager.ACHIEVEMENT_SPEED_RACER to Achievement(LevelManager.ACHIEVEMENT_SPEED_RACER, "Speed Racer", "", "trophy", false, null),
             LevelManager.ACHIEVEMENT_WORD_CHAMPION to Achievement(LevelManager.ACHIEVEMENT_WORD_CHAMPION, "Word Champion", "", "book", false, null),
             LevelManager.ACHIEVEMENT_CREATIVE_ARTIST to Achievement(LevelManager.ACHIEVEMENT_CREATIVE_ARTIST, "Creative Artist", "", "palette", false, null),
+            LevelManager.ACHIEVEMENT_SEQUENCE_MASTER to Achievement(LevelManager.ACHIEVEMENT_SEQUENCE_MASTER, "Sequence Master", "", "sequence", false, null),
             LevelManager.ACHIEVEMENT_GRAND_ADVENTURE to Achievement(LevelManager.ACHIEVEMENT_GRAND_ADVENTURE, "Adventure Legend", "", "crown", false, null),
         )
 

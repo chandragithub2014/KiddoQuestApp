@@ -42,6 +42,7 @@ import androidx.compose.material.icons.rounded.DirectionsCar
 import androidx.compose.material.icons.rounded.Filter3
 import androidx.compose.material.icons.rounded.GpsFixed
 import androidx.compose.material.icons.rounded.GridView
+import androidx.compose.material.icons.rounded.LinearScale
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Palette
@@ -180,7 +181,7 @@ fun AdventureMapScreen(
                         AdventureMapNodeRow(
                             level = level,
                             isCurrentPlayable = isCurrentPlayable,
-                            isReplayEnabled = uiState.isAllLevelsCompleted,
+                            isReplayEnabled = true,
                             alignStart = alignStart,
                             onTap = { viewModel.onLevelSelected(level) },
                         )
@@ -512,5 +513,6 @@ private fun levelVisualStyle(levelNumber: Int): LevelVisualStyle = when (levelNu
     9 -> LevelVisualStyle(AdventureColors.Tangerine, AdventureColors.TangerineShadow, Icons.Rounded.DirectionsBike)
     10 -> LevelVisualStyle(AdventureColors.LeafGreen, AdventureColors.LeafGreenShadow, Icons.Rounded.MenuBook)
     11 -> LevelVisualStyle(AdventureColors.BerryCoral, AdventureColors.BerryCoralShadow, Icons.Rounded.Palette)
+    12 -> LevelVisualStyle(AdventureColors.OceanBlue, AdventureColors.OceanBlueShadow, Icons.Rounded.LinearScale)
     else -> LevelVisualStyle(AdventureColors.OceanBlue, AdventureColors.OceanBlueShadow, Icons.Rounded.AutoAwesome)
 }

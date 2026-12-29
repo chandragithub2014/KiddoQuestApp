@@ -25,7 +25,7 @@ data class AdventureMapUiState(
     val levels: List<LevelSummary> = emptyList(),
     val currentPlayableLevel: Int = 1,
     val totalStarsEarned: Int = 0,
-    val maxPossibleStars: Int = 33,
+    val maxPossibleStars: Int = 36,
     val completedLevelsCount: Int = 0,
     val isAllLevelsCompleted: Boolean = false,
     val lockedBannerMessage: String? = null,
@@ -84,17 +84,12 @@ class AdventureMapViewModel @Inject constructor(
 
             val allowed = levelManager.canAccessLevel(
                 levelNumber = level.levelNumber,
-                allowReplayEarlierCompleted = false,
+                allowReplayEarlierCompleted = true,
             )
 
             if (!allowed) {
                 audioController.playIncorrectSound()
-                lockedMessageFlow.value = if (level.status == LevelStatus.COMPLETED && !state.isAllLevelsCompleted) {
-                    val totalLevels = state.levels.size.coerceAtLeast(LevelManager.TOTAL_LEVELS)
-                    "Complete $currentLabel first! Earlier levels open for replay once all $totalLevels levels are finished."
-                } else {
-                    "Complete $currentLabel first to unlock Level ${level.levelNumber}!"
-                }
+                lockedMessageFlow.value = "Complete $currentLabel first to unlock Level ${level.levelNumber}!"
             } else {
                 lockedMessageFlow.value = null
                 _events.emit(AdventureMapEvent.OpenLevel(level.levelNumber))

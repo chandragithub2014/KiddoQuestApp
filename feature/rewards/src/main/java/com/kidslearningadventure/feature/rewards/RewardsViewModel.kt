@@ -62,10 +62,10 @@ class RewardsViewModel @Inject constructor(
     fun onGrandTrophyTapped(isUnlocked: Boolean) {
         if (isUnlocked) {
             audioController.playCelebrationSound()
-            audioController.speak("Hooray! You won the Grand Adventure Trophy by finishing all eleven levels!")
+            audioController.speak("Hooray! You won the Grand Adventure Trophy by finishing all twelve levels!")
         } else {
             audioController.playTapSound()
-            audioController.speak("Complete all eleven adventure levels to unlock the golden Grand Trophy!")
+            audioController.speak("Complete all twelve adventure levels to unlock the golden Grand Trophy!")
         }
     }
 

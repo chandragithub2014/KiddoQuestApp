@@ -31,18 +31,18 @@ A 100% offline, ad-free, registration-free **Native Android** educational advent
 
 ## Module Architecture (17 Gradle Modules)
 
-- `:app` — Application entry (`KidsLearningAdventureApp`), `MainActivity` (audio resume/pause lifecycle), `MainAppViewModel`, `AdventureNavHost` (all 11 levels + saved painting replay + daily playtime limit overlay), R8 rules, launcher icons
+- `:app` — Application entry (`KidsLearningAdventureApp`), `MainActivity` (audio resume/pause lifecycle), `MainAppViewModel`, `AdventureNavHost` (all 12 levels + saved painting replay + daily playtime limit overlay), R8 rules, launcher icons
 - `:core:common` — Coroutine dispatcher qualifiers & game engine contracts
 - `:core:ui` — Child-friendly Material 3 theme, 3D beveled buttons, owl mascot Canvas, reusable educational UI components
-- `:core:database` — Offline Room database v2 (`MIGRATION_1_2`, 7 tables including `coloring_artworks`), atomic transaction runner, and centrally configurable 11-level seed data
+- `:core:database` — Offline Room database v2 (`MIGRATION_1_2`, 7 tables including `coloring_artworks`), atomic transaction runner, and centrally configurable 12-level seed data
 - `:core:datastore` — Preferences DataStore (voice, music, SFX, volumes, daily playtime limit, automatic midnight rollover)
 - `:core:audio` — Offline Android `TextToSpeech` (`!isNetworkConnectionRequired` + API 30+ `TTS_SERVICE` query), pure PCM `OfflineSoundSynthesizer`, and looping `OfflineBackgroundMusicPlayer`
 - `:core:game` — 60fps lifecycle-aware Android `SurfaceView` engine (`GameSurfaceHost`, `AdventureGameSurfaceView`, `ParticleBurstSystem`)
-- `:domain` — Pure Kotlin domain models, repositories, use cases, `LevelManager`, `EducationalSessionEngine`, `QuestionPoolSelector`, and all 5 question generators
+- `:domain` — Pure Kotlin domain models, repositories, use cases, `LevelManager`, `EducationalSessionEngine`, `QuestionPoolSelector`, and all 6 question generators (including `NumberSequenceGenerator`)
 - `:data` — Atomic Room + DataStore repository implementations
 - `:feature:home` — Animated Splash screen and Home screen
-- `:feature:adventure` — Illustrated 11-level winding Adventure Map and Common Level Result screen
-- `:feature:education` — Offline Canvas illustrations (`KidIllustrations`) and playable screens for Levels 2, 4, 6, 8, and 10
+- `:feature:adventure` — Illustrated 12-level winding Adventure Map and Common Level Result screen
+- `:feature:education` — Offline Canvas illustrations (`KidIllustrations`) and playable screens for Levels 2, 4, 6, 8, 10, and 12 (Number Sequence)
 - `:feature:arcade` — 60fps `SurfaceView` arcade games for Level 1 (Target Shooting) and Level 7 (Balloon Shooting)
 - `:feature:puzzle` — 60fps `SurfaceView` 6×10 falling-block puzzle game for Level 3 (Color Block Matching)
 - `:feature:racing` — 60fps pseudo-3D `SurfaceView` racing games for Level 5 (Car Racing) and Level 9 (Bike Racing)
@@ -56,13 +56,14 @@ A 100% offline, ad-free, registration-free **Native Android** educational advent
 
 | Module | Test Class | Coverage |
 |---|---|---|
-| `:core:database` | `DefaultDatabaseSeedTest` | All 11 level thresholds, Level 1 default unlock & 6 achievements |
+| `:core:database` | `DefaultDatabaseSeedTest` | All 12 level thresholds, Level 1 default unlock & 7 achievements |
 | `:domain` | `ObserveAdventureOverviewUseCaseTest` | Star totals, completion counts & active level calculation |
 | `:domain` | `LevelManagerTest` | Passing/failing rules, star scoring, race ranks, replays & achievements |
-| `:domain` | `AdventureEndToEndProgressionTest` | Full 11-level progression, best race-rank preservation & parental reset |
+| `:domain` | `AdventureEndToEndProgressionTest` | Full 12-level progression, best race-rank preservation & parental reset |
 | `:domain` | `QuestionPoolSelectorTest` | No-repeat history filtering & pool exhaustion reset |
 | `:domain` | `EducationalSessionEngineTest` | Session lifecycle, scoring, attempt persistence & retry freshness |
-| `:domain` | `EducationalQuestionGeneratorsTest` | All 5 educational generators (Levels 2, 4, 6, 8, 10) |
+| `:domain` | `EducationalQuestionGeneratorsTest` | Educational generators (Levels 2, 4, 6, 8, 10) |
+| `:domain` | `NumberSequenceGeneratorTest` | +5 / +10 skip-counting validity, 1–100 bounds & progressive blanks (L12) |
 | `:feature:arcade` | `ArcadeSimulationsTest` | Target Shooting (L1) & Balloon Shooting (L7) gameplay & win rules |
 | `:feature:puzzle` | `ColorBlockSimulationTest` | 4+ horizontal/vertical matches, cascades & 500-point goal (L3) |
 | `:feature:racing` | `RacingSimulationTest` | Car (L5) & Bike (L9) steering, boost stars, obstacles & Top-3 ranking |
@@ -78,7 +79,7 @@ A 100% offline, ad-free, registration-free **Native Android** educational advent
 - Zero `INTERNET`, `ACCESS_NETWORK_STATE`, `CAMERA`, `RECORD_AUDIO`, or location permissions in `AndroidManifest.xml`
 - Zero ads, zero in-app purchases, zero accounts/registration, zero external links on child screens
 - 100% local persistence (Room + Preferences DataStore) and 100% offline illustrations, PCM sound effects, PCM background music, and offline-preferred Android TTS
-- Verified in Airplane Mode: Splash → Home → Adventure Map → Levels 1–11 → Common Result → Rewards & Art Gallery → Parental Dashboard → Reset
+- Verified in Airplane Mode: Splash → Home → Adventure Map → Levels 1–12 → Common Result → Rewards & Art Gallery → Parental Dashboard → Reset
 
 ---
 

@@ -31,6 +31,7 @@ import com.kidslearningadventure.feature.coloring.ColoringAdventureScreen
 import com.kidslearningadventure.feature.education.CountingScreen
 import com.kidslearningadventure.feature.education.MissingNumberScreen
 import com.kidslearningadventure.feature.education.NumberComparisonScreen
+import com.kidslearningadventure.feature.education.NumberSequenceScreen
 import com.kidslearningadventure.feature.education.SightWordsScreen
 import com.kidslearningadventure.feature.education.SpellingScreen
 import com.kidslearningadventure.feature.home.HomeScreen
@@ -122,7 +123,7 @@ fun AdventureNavHost(
             if (allCompleted) {
                 levelNumber in 1..currentOverview.totalLevelsCount
             } else {
-                levelNumber == currentOverview.currentPlayableLevel
+                levelNumber in 1..currentOverview.currentPlayableLevel
             }
         }
         if (allowed) {
@@ -223,6 +224,10 @@ fun AdventureNavHost(
                         onCompleted = navigateToResult,
                     )
                     11 -> ColoringAdventureScreen(
+                        onBack = onBack,
+                        onCompleted = navigateToResult,
+                    )
+                    12 -> NumberSequenceScreen(
                         onBack = onBack,
                         onCompleted = navigateToResult,
                     )

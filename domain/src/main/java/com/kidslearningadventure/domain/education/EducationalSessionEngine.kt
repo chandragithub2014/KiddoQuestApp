@@ -60,6 +60,35 @@ class EducationalSessionEngine @Inject constructor(
         )
     }
 
+    suspend fun getRecentQuestionKeys(levelNumber: Int, limit: Int): List<String> =
+        questionHistoryRepository.getRecentQuestionKeys(levelNumber, limit)
+
+    suspend fun <Q : EducationalQuestion> startOrderedSession(
+        levelNumber: Int,
+        orderedQuestions: List<Q>,
+        attemptNumber: Int = 1,
+    ): EducationalSessionState<Q> {
+        adventureRepository.ensureInitialized()
+        val level = adventureRepository.getLevel(levelNumber)
+            ?: error("Unknown educational levelNumber: $levelNumber")
+
+        val uniqueQuestions = orderedQuestions.distinctBy { it.questionKey }
+        return EducationalSessionState(
+            levelNumber = level.levelNumber,
+            levelTitle = level.title,
+            questions = uniqueQuestions,
+            currentIndex = 0,
+            results = emptyList(),
+            correctCount = 0,
+            passingThreshold = level.passingThreshold,
+            latestFeedback = null,
+            isAwaitingNext = false,
+            isFinished = uniqueQuestions.isEmpty(),
+            evaluationResult = null,
+            attemptNumber = attemptNumber,
+        )
+    }
+
     fun <Q : EducationalQuestion> submitAnswer(
         state: EducationalSessionState<Q>,
         userAnswerDisplay: String,

@@ -38,6 +38,7 @@ import androidx.compose.material.icons.rounded.Calculate
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.DirectionsCar
 import androidx.compose.material.icons.rounded.EmojiEvents
+import androidx.compose.material.icons.rounded.LinearScale
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.MenuBook
 import androidx.compose.material.icons.rounded.Palette
@@ -99,9 +100,9 @@ fun RewardsScreen(
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
     val overview = uiState.overview
     val totalStars = overview?.totalStarsEarned ?: 0
-    val maxStars = overview?.maxPossibleStars?.takeIf { it > 0 } ?: 33
+    val maxStars = overview?.maxPossibleStars?.takeIf { it > 0 } ?: 36
     val completedCount = overview?.completedLevelsCount ?: 0
-    val totalLevels = overview?.totalLevelsCount?.takeIf { it > 0 } ?: 11
+    val totalLevels = overview?.totalLevelsCount?.takeIf { it > 0 } ?: 12
     val achievements = overview?.achievements.orEmpty()
     val levels = overview?.levels.orEmpty()
     val savedArtworks = uiState.savedArtworks
@@ -185,8 +186,7 @@ fun RewardsScreen(
                 }
 
                 items(levels, key = { "level_star_${it.levelNumber}" }) { level ->
-                    val canPlay = uiState.isGrandTrophyUnlocked ||
-                        level.levelNumber == (overview?.currentPlayableLevel ?: 1)
+                    val canPlay = level.status != LevelStatus.LOCKED
                     LevelStarShelfRow(
                         level = level,
                         canPlay = canPlay,
@@ -495,6 +495,7 @@ private fun AchievementBadgeCard(
                 "trophy" -> AdventureColors.BerryCoral
                 "book" -> AdventureColors.GrapePurple
                 "palette" -> AdventureColors.BerryCoral
+                "sequence" -> AdventureColors.OceanBlue
                 "crown" -> AdventureColors.Tangerine
                 else -> AdventureColors.LeafGreen
             }
@@ -677,6 +678,7 @@ private fun iconForAchievement(iconKey: String): ImageVector = when (iconKey) {
     "trophy" -> Icons.Rounded.DirectionsCar
     "book" -> Icons.Rounded.MenuBook
     "palette" -> Icons.Rounded.Palette
+    "sequence" -> Icons.Rounded.LinearScale
     "crown" -> Icons.Rounded.EmojiEvents
     else -> Icons.Rounded.EmojiEvents
 }

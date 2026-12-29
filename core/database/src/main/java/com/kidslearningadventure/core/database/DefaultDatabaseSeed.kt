@@ -7,7 +7,7 @@ import com.kidslearningadventure.core.database.entity.LevelConfigEntity
 import com.kidslearningadventure.core.database.entity.PlayerProgressEntity
 
 /**
- * Centrally configurable default definitions for all 10 levels, initial player unlock state,
+ * Centrally configurable default definitions for all 12 levels, initial player unlock state,
  * and offline achievements.
  */
 object DefaultDatabaseSeed {
@@ -134,6 +134,17 @@ object DefaultDatabaseSeed {
             targetScore = 6,
             isUnlockedByDefault = false,
         ),
+        LevelConfigEntity(
+            levelNumber = 12,
+            title = "Number Sequence",
+            subtitle = "Count by 5s and 10s: 12 of 15 right",
+            category = LevelCategory.EDUCATION.name,
+            passingRuleType = PassingRuleType.MINIMUM_SCORE.name,
+            totalItems = 15,
+            passingThreshold = 12,
+            targetScore = 15,
+            isUnlockedByDefault = false,
+        ),
     )
 
     fun initialPlayerProgress(): List<PlayerProgressEntity> =
@@ -191,9 +202,17 @@ object DefaultDatabaseSeed {
             unlockedAtEpochMillis = null,
         ),
         AchievementEntity(
+            achievementId = "sequence_master",
+            title = "Sequence Master",
+            description = "Master counting by 5s and 10s in Number Sequence!",
+            iconKey = "sequence",
+            isUnlocked = false,
+            unlockedAtEpochMillis = null,
+        ),
+        AchievementEntity(
             achievementId = "grand_adventure",
             title = "Adventure Legend",
-            description = "Complete all 11 levels in KiddoQuest!",
+            description = "Complete all 12 levels in KiddoQuest!",
             iconKey = "crown",
             isUnlocked = false,
             unlockedAtEpochMillis = null,

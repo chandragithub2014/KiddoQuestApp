@@ -67,15 +67,14 @@ class LevelManager @Inject constructor(
     }
 
     /**
-     * Enforces strict sequential progression:
+     * Enforces sequential unlocking while allowing completed levels to be replayed:
      * - Level N > 1 is NEVER accessible unless all preceding levels (1..N-1) are completed.
-     * - While an active uncompleted level exists, only that current level is accessible by default
-     *   (so children cannot dodge an education level by jumping back to earlier game levels).
-     * - Once all 10 levels are completed, every level becomes freely replayable.
+     * - Already completed levels remain unlocked and replayable anytime.
+     * - Future uncompleted levels beyond the current active level stay strictly locked.
      */
     suspend fun canAccessLevel(
         levelNumber: Int,
-        allowReplayEarlierCompleted: Boolean = false,
+        allowReplayEarlierCompleted: Boolean = true,
     ): Boolean {
         adventureRepository.ensureInitialized()
         val allLevels = adventureRepository.getAllLevels().sortedBy { it.levelNumber }
@@ -207,18 +206,22 @@ class LevelManager @Inject constructor(
         if (11 in completedLevels && ACHIEVEMENT_CREATIVE_ARTIST !in alreadyUnlocked) {
             add(ACHIEVEMENT_CREATIVE_ARTIST)
         }
+        if (12 in completedLevels && ACHIEVEMENT_SEQUENCE_MASTER !in alreadyUnlocked) {
+            add(ACHIEVEMENT_SEQUENCE_MASTER)
+        }
         if ((1..TOTAL_LEVELS).all { it in completedLevels } && ACHIEVEMENT_GRAND_ADVENTURE !in alreadyUnlocked) {
             add(ACHIEVEMENT_GRAND_ADVENTURE)
         }
     }
 
     companion object {
-        const val TOTAL_LEVELS = 11
+        const val TOTAL_LEVELS = 12
         const val ACHIEVEMENT_FIRST_ADVENTURE = "first_adventure"
         const val ACHIEVEMENT_NUMBER_EXPLORER = "number_explorer"
         const val ACHIEVEMENT_SPEED_RACER = "speed_racer"
         const val ACHIEVEMENT_WORD_CHAMPION = "word_champion"
         const val ACHIEVEMENT_CREATIVE_ARTIST = "creative_artist"
+        const val ACHIEVEMENT_SEQUENCE_MASTER = "sequence_master"
         const val ACHIEVEMENT_GRAND_ADVENTURE = "grand_adventure"
     }
 }

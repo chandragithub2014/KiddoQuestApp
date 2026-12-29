@@ -365,13 +365,13 @@ private fun ParentDashboardContent(
         ) {
             DashboardKpiCard(
                 label = "Levels Completed",
-                value = "${overview?.completedLevelsCount ?: 0} / ${overview?.totalLevelsCount ?: 11}",
+                value = "${overview?.completedLevelsCount ?: 0} / ${overview?.totalLevelsCount ?: 12}",
                 accentColor = AdventureColors.LeafGreen,
                 modifier = Modifier.weight(1f),
             )
             DashboardKpiCard(
                 label = "Total Stars",
-                value = "${overview?.totalStarsEarned ?: 0} / ${overview?.maxPossibleStars ?: 33}",
+                value = "${overview?.totalStarsEarned ?: 0} / ${overview?.maxPossibleStars ?: 36}",
                 accentColor = AdventureColors.SunGoldShadow,
                 modifier = Modifier.weight(1f),
             )
@@ -414,7 +414,7 @@ private fun ParentDashboardContent(
             }
             Spacer(modifier = Modifier.height(4.dp))
             Text(
-                text = "Best scores across Numbers, Comparison, Counting, Spelling, Sight Words & Coloring",
+                text = "Best scores across Numbers, Comparison, Counting, Spelling, Sight Words, Coloring & Sequences",
                 style = MaterialTheme.typography.bodyMedium,
                 color = AdventureColors.InkMuted,
             )
@@ -434,7 +434,7 @@ private fun ParentDashboardContent(
         // 3. All Levels Summary
         KidCard(modifier = Modifier.fillMaxWidth()) {
             Text(
-                text = "All ${overview?.totalLevelsCount ?: 11} Adventure Levels",
+                text = "All ${overview?.totalLevelsCount ?: 12} Adventure Levels",
                 style = MaterialTheme.typography.titleLarge,
                 color = AdventureColors.InkDark,
                 fontWeight = FontWeight.ExtraBold,

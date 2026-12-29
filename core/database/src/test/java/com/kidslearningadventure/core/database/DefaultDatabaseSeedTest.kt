@@ -9,11 +9,11 @@ import org.junit.Test
 class DefaultDatabaseSeedTest {
 
     @Test
-    fun `default level configs contain all 11 levels with required passing criteria`() {
+    fun `default level configs contain all 12 levels with required passing criteria`() {
         val configs = DefaultDatabaseSeed.defaultLevelConfigs()
 
-        assertEquals(11, configs.size)
-        assertEquals((1..11).toList(), configs.map { it.levelNumber })
+        assertEquals(12, configs.size)
+        assertEquals((1..12).toList(), configs.map { it.levelNumber })
 
         val byLevel = configs.associateBy { it.levelNumber }
         assertEquals(20, byLevel.getValue(1).passingThreshold)
@@ -30,13 +30,16 @@ class DefaultDatabaseSeedTest {
         assertEquals(18, byLevel.getValue(10).passingThreshold)
         assertEquals(6, byLevel.getValue(11).passingThreshold)
         assertEquals("Coloring Adventure", byLevel.getValue(11).title)
+        assertEquals(15, byLevel.getValue(12).totalItems)
+        assertEquals(12, byLevel.getValue(12).passingThreshold)
+        assertEquals("Number Sequence", byLevel.getValue(12).title)
     }
 
     @Test
     fun `initial player progress unlocks only level 1 by default`() {
         val initialProgress = DefaultDatabaseSeed.initialPlayerProgress()
 
-        assertEquals(11, initialProgress.size)
+        assertEquals(12, initialProgress.size)
         assertTrue(initialProgress.first { it.levelNumber == 1 }.isUnlocked)
         initialProgress.filter { it.levelNumber > 1 }.forEach { progress ->
             assertFalse("Level ${progress.levelNumber} should start locked", progress.isUnlocked)
@@ -46,12 +49,13 @@ class DefaultDatabaseSeedTest {
     }
 
     @Test
-    fun `default achievements include creative artist and grand adventure`() {
+    fun `default achievements include creative artist sequence master and grand adventure`() {
         val achievements = DefaultDatabaseSeed.defaultAchievements()
         val ids = achievements.map { it.achievementId }.toSet()
 
-        assertEquals(6, achievements.size)
+        assertEquals(7, achievements.size)
         assertTrue("creative_artist" in ids)
+        assertTrue("sequence_master" in ids)
         assertTrue("grand_adventure" in ids)
     }
 }

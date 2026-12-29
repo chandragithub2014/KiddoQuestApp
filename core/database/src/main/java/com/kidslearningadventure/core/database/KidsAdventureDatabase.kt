@@ -109,10 +109,15 @@ class DatabaseSeeder @Inject constructor(
         val existingProgressIds = existingProgress.map { it.levelNumber }.toSet()
         val missingProgress = defaultProgress.filter { it.levelNumber !in existingProgressIds }
         if (missingProgress.isNotEmpty()) {
-            // If player already completed Level 10 before upgrading, Level 11 unlocks seamlessly
+            // If player already completed Level 10 or Level 11 before upgrading, unlock the next new level seamlessly
             val level10Completed = existingProgress.any { it.levelNumber == 10 && it.isCompleted }
+            val level11Completed = existingProgress.any { it.levelNumber == 11 && it.isCompleted }
             val adjustedMissing = missingProgress.map { row ->
-                if (row.levelNumber == 11 && level10Completed) row.copy(isUnlocked = true) else row
+                when {
+                    row.levelNumber == 11 && level10Completed -> row.copy(isUnlocked = true)
+                    row.levelNumber == 12 && level11Completed -> row.copy(isUnlocked = true)
+                    else -> row
+                }
             }
             playerProgressDao.upsertAll(adjustedMissing)
         }

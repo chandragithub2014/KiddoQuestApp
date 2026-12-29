@@ -8,8 +8,8 @@ import org.junit.Test
 class AppRoutesTest {
 
     @Test
-    fun `levelPlay formats all 11 level routes and coloring replay cleanly`() {
-        for (level in 1..11) {
+    fun `levelPlay formats all 12 level routes and coloring replay cleanly`() {
+        for (level in 1..12) {
             assertEquals("level/$level", AppRoutes.levelPlay(level))
         }
         assertEquals("coloring/sunny_house", AppRoutes.coloringReplay("sunny_house"))
@@ -61,22 +61,22 @@ class AppRoutesTest {
         )
 
         val grandResult = LevelEvaluationResult(
-            levelNumber = 11,
-            levelTitle = "Coloring Adventure",
+            levelNumber = 12,
+            levelTitle = "Number Sequence",
             passed = true,
-            score = 6,
-            maxScore = 6,
+            score = 15,
+            maxScore = 15,
             finishPosition = null,
             passingRuleType = PassingRuleType.MINIMUM_SCORE,
-            passingThreshold = 6,
+            passingThreshold = 12,
             starsAwarded = 3,
             unlockedNextLevelNumber = null,
-            newlyUnlockedAchievementIds = listOf("creative_artist", "grand_adventure"),
+            newlyUnlockedAchievementIds = listOf("sequence_master", "grand_adventure"),
             isGrandAdventureComplete = true,
         )
 
         assertEquals(
-            "level_result/11/true/6/6/3/-1/-1/true",
+            "level_result/12/true/15/15/3/-1/-1/true",
             AppRoutes.levelResult(grandResult),
         )
     }
