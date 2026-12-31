@@ -127,7 +127,11 @@ class RacingRenderer(
         if (isPreRacePreview) return false
         return when (action) {
             MotionEvent.ACTION_DOWN, MotionEvent.ACTION_MOVE -> {
-                simulation.setTouchSteerTarget(x / viewportW.toFloat())
+                val w = viewportW.toFloat()
+                val h = viewportH.toFloat()
+                val roadHalfW = minOf(w * 0.46f, h * 0.62f).coerceAtLeast(1f)
+                val normalized = (((x - w * 0.5f) / (roadHalfW * 2.0f)) + 0.5f).coerceIn(0f, 1f)
+                simulation.setTouchSteerTarget(normalized)
                 true
             }
             MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
@@ -199,10 +203,12 @@ class RacingRenderer(
     override fun render(canvas: Canvas, width: Int, height: Int) {
         val w = width.toFloat()
         val h = height.toFloat()
+        val isLandscape = w > h
         val horizonY = h * 0.36f
-        val playerScreenY = h * 0.74f
+        val playerScreenY = h * (if (isLandscape) 0.70f else 0.74f)
         val centerX = w * 0.5f
         val isCar = simulation.mode == RacingMode.CAR
+        val baseScale = minOf(w, h) / 420f
 
         // Snapshot simulation state safely on the render thread
         val playerDist: Float
@@ -277,16 +283,16 @@ class RacingRenderer(
         canvas.drawRect(-20f, horizonY, w + 20f, h + 20f, paint)
         paint.shader = null
 
-        // Road geometry helpers with gentle sweeping curvature
-        val topHalfW = w * 0.085f
-        val bottomHalfW = w * 0.46f
+        // Road geometry helpers with gentle sweeping curvature and balanced landscape width
+        val bottomHalfW = minOf(w * 0.46f, h * 0.62f)
+        val topHalfW = bottomHalfW * 0.19f
         val viewHorizonMeters = 140f
 
         fun curveOffsetForNormZ(normFromPlayer: Float): Float {
             // normFromPlayer: 0 at bottom (player), 1 at horizon
             val sampleDist = playerDist + normFromPlayer * viewHorizonMeters
             val c = simulation.roadCurveAt(sampleDist)
-            return c * normFromPlayer * normFromPlayer * w * 0.36f
+            return c * normFromPlayer * normFromPlayer * bottomHalfW * 0.78f
         }
 
         fun roadCenterX(p: Float): Float {
@@ -446,7 +452,7 @@ class RacingRenderer(
             val sy = horizonY + (playerScreenY - horizonY) * p
             val scx = roadCenterX(p)
             val roadHalfW = topHalfW + (bottomHalfW - topHalfW) * p
-            val scale = (0.26f + p * 0.90f) * (w / 420f)
+            val scale = (0.26f + p * 0.90f) * baseScale
 
             when (entry) {
                 is DrawableTrackEntity.Item -> {
@@ -482,7 +488,7 @@ class RacingRenderer(
         val playerP = ((playerScreenY - horizonY) / (h - horizonY)).coerceIn(0f, 1f)
         val playerRoadHalfW = topHalfW + (bottomHalfW - topHalfW) * playerP
         val playerX = roadCenterX(playerP) + playerLane * playerRoadHalfW * 0.85f
-        val playerScale = 1.15f * (w / 420f)
+        val playerScale = 1.15f * baseScale
         val engineBob = if (isPreRacePreview) {
             sin((animTime * 8f).toDouble()).toFloat() * 1.2f
         } else {

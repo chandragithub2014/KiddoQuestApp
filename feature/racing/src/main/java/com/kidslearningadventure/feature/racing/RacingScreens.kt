@@ -1,5 +1,6 @@
 package com.kidslearningadventure.feature.racing
 
+import android.content.res.Configuration
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.fadeIn
@@ -26,8 +27,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowLeft
@@ -51,6 +55,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -60,8 +65,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.ViewModel
@@ -281,9 +288,11 @@ private fun RacingGameScreen(
 ) {
     val hud by viewModel.hudState.collectAsStateWithLifecycle()
     val calloutBanner by viewModel.calloutBanner.collectAsStateWithLifecycle()
-    var isPaused by remember { mutableStateOf(false) }
-    var isWaitingToStart by remember { mutableStateOf(true) }
-    var selectedColorIndex by remember { mutableIntStateOf(0) }
+    val configuration = LocalConfiguration.current
+    val isLandscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+    var isPaused by rememberSaveable { mutableStateOf(false) }
+    var isWaitingToStart by rememberSaveable { mutableStateOf(true) }
+    var selectedColorIndex by rememberSaveable { mutableIntStateOf(0) }
 
     val selectedColor = playerPaintPalette[selectedColorIndex]
 
@@ -439,7 +448,7 @@ private fun RacingGameScreen(
             exit = scaleOut() + fadeOut(),
             modifier = Modifier
                 .align(Alignment.TopCenter)
-                .padding(top = 132.dp),
+                .padding(top = if (isLandscape) 86.dp else 132.dp),
         ) {
             val lightColor = when (hud.countdownNumber) {
                 3 -> AdventureColors.BerryCoral
@@ -451,12 +460,12 @@ private fun RacingGameScreen(
                 color = lightColor,
                 border = BorderStroke(6.dp, Color.White),
                 shadowElevation = 10.dp,
-                modifier = Modifier.size(104.dp),
+                modifier = Modifier.size(if (isLandscape) 82.dp else 104.dp),
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Text(
                         text = hud.countdownNumber.toString(),
-                        style = MaterialTheme.typography.displayMedium,
+                        style = if (isLandscape) MaterialTheme.typography.headlineLarge else MaterialTheme.typography.displayMedium,
                         color = Color.White,
                         fontWeight = FontWeight.Black,
                     )
@@ -471,7 +480,7 @@ private fun RacingGameScreen(
             exit = scaleOut() + fadeOut(),
             modifier = Modifier
                 .align(Alignment.TopCenter)
-                .padding(top = 132.dp),
+                .padding(top = if (isLandscape) 86.dp else 132.dp),
         ) {
             calloutBanner?.let { message ->
                 Surface(
@@ -505,6 +514,7 @@ private fun RacingGameScreen(
                     label = "LEFT",
                     icon = Icons.AutoMirrored.Rounded.KeyboardArrowLeft,
                     onHoldChanged = { holding -> viewModel.setSteerDirection(if (holding) -1 else 0) },
+                    buttonHeight = if (isLandscape) 60.dp else 74.dp,
                     modifier = Modifier.weight(1f),
                 )
 
@@ -512,6 +522,7 @@ private fun RacingGameScreen(
                     label = "RIGHT",
                     icon = Icons.AutoMirrored.Rounded.KeyboardArrowRight,
                     onHoldChanged = { holding -> viewModel.setSteerDirection(if (holding) 1 else 0) },
+                    buttonHeight = if (isLandscape) 60.dp else 74.dp,
                     modifier = Modifier.weight(1f),
                 )
             }
@@ -522,11 +533,16 @@ private fun RacingGameScreen(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .navigationBarsPadding()
-                    .padding(horizontal = 20.dp, vertical = 22.dp),
-                contentAlignment = Alignment.BottomCenter,
+                    .navigationBarsPadding(),
+                contentAlignment = if (isLandscape) Alignment.Center else Alignment.BottomCenter,
             ) {
-                KidCard(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier
+                        .verticalScroll(rememberScrollState())
+                        .padding(horizontal = 20.dp, vertical = if (isLandscape) 12.dp else 22.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    KidCard(modifier = Modifier.widthIn(max = 520.dp).fillMaxWidth()) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -636,6 +652,7 @@ private fun RacingGameScreen(
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
+                }
             }
         }
 
@@ -644,11 +661,16 @@ private fun RacingGameScreen(
             Box(
                 modifier = Modifier
                     .fillMaxSize()
-                    .background(Color.Black.copy(alpha = 0.45f))
-                    .padding(24.dp),
+                    .background(Color.Black.copy(alpha = 0.45f)),
                 contentAlignment = Alignment.Center,
             ) {
-                KidCard(modifier = Modifier.fillMaxWidth()) {
+                Column(
+                    modifier = Modifier
+                        .verticalScroll(rememberScrollState())
+                        .padding(24.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    KidCard(modifier = Modifier.widthIn(max = 420.dp).fillMaxWidth()) {
                     Text(
                         text = "${viewModel.mode.title} Paused",
                         style = MaterialTheme.typography.headlineMedium,
@@ -690,6 +712,7 @@ private fun RacingGameScreen(
                         },
                         modifier = Modifier.fillMaxWidth(),
                     )
+                }
                 }
             }
         }
@@ -783,6 +806,7 @@ private fun SteerHoldButton(
     label: String,
     icon: ImageVector,
     onHoldChanged: (Boolean) -> Unit,
+    buttonHeight: Dp = 74.dp,
     modifier: Modifier = Modifier,
 ) {
     var isPressed by remember { mutableStateOf(false) }
@@ -797,7 +821,7 @@ private fun SteerHoldButton(
         border = BorderStroke(3.dp, Color.White.copy(alpha = 0.72f)),
         shadowElevation = if (isPressed) 2.dp else 7.dp,
         modifier = modifier
-            .height(74.dp)
+            .height(buttonHeight)
             .scale(scale)
             .pointerInput(Unit) {
                 detectTapGestures(
