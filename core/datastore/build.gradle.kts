@@ -7,7 +7,7 @@ plugins {
 
 android {
     namespace = "com.kidslearningadventure.core.datastore"
-    compileSdk = 35
+    compileSdk = 36
 
     defaultConfig {
         minSdk = 24
